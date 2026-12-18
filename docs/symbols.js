@@ -19,12 +19,14 @@ const Symbols=(()=>{
   if(c.format==='CODABAR'&&!/^[A-D][0-9.$:/+\-]+[A-D]$/.test(c.code))throw Error('Codabar richiede una lettera da A a D a entrambe le estremità.')
   if(c.format==='CODE93'&&!/^[ -~]+$/.test(c.code))throw Error('Per Code 93 evita lettere accentate, emoji e ritorni a capo.')
  }
+ // ZXing may include the equivalent EAN-13 prefix even in UPC-A mode.
+ const resultBytes=r=>r.format==='UPCA'&&r.bytes.length===13&&r.bytes[0]===48?r.bytes.subarray(1):r.bytes
  function fromResult(r){
   if(!r?.isValid||!r.bytes?.length)throw Error('Codice illeggibile. Riprova con una foto più nitida.')
   if(['GS1','ISO15434'].includes(r.contentType)||r.readerInit||r.sequenceSize>1)throw Error('Tasca non può riprodurre questo tipo di codice. Usa la carta originale.')
   const format=Object.keys(formats).find(f=>formats[f]===r.format)
   if(!format)throw Error('Formato non supportato: '+r.format)
-  const raw=r.bytes
+  const raw=resultBytes(r)
   if(raw.length>4096)throw Error('Codice troppo lungo.')
   const printable=raw.every(v=>v>=32&&v<=126)
   if(!matrix(format)&&!printable)throw Error('Il codice lineare contiene caratteri speciali non supportati.')
@@ -41,8 +43,8 @@ const Symbols=(()=>{
   return r.image
  }
  async function verify(c,image){
-  const results=await read(image||await generate(c))
-  if(!results.some(r=>r.isValid&&r.format===formats[c.format]&&hex(r.bytes)===hex(bytes(c))))throw Error('Tasca non ha potuto riprodurre fedelmente il codice. Controlla il formato o riprova con una foto.')
+  const results=await read(image||await generate(c),{formats:[formats[c.format]]})
+  if(!results.some(r=>r.isValid&&r.format===formats[c.format]&&hex(resultBytes(r))===hex(bytes(c))))throw Error('Tasca non ha potuto riprodurre fedelmente il codice. Controlla il formato o riprova con una foto.')
  }
  return {formats,matrix,modern,hex,bytes,validate,fromResult,generate,read,verify}
 })()

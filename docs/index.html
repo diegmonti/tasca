@@ -43,15 +43,27 @@ details ol{padding-left:20px}details li+li{margin-top:7px}
 #tools p:empty,#importer p:empty{display:none}
 #storageAlert{color:#a0223b;font-size:15px}
 @media(max-width:370px){#editor,.capture button{padding-inline:10px}.capture button{padding-inline:4px;font-size:13px;gap:3px}}
+#organize{display:flex;gap:8px;margin-bottom:12px}
+#organize input,#organize select{margin:0;min-width:0;border-radius:14px}
+#organize select{width:auto;color:#502ac2;font-weight:600}
+#favorite[aria-pressed=true] svg,.tile .star svg{fill:currentColor}
+#favorite[aria-pressed=true],.tile .star{color:#6139db}
+.tile .star{display:flex}
+#noMatches{text-align:center;color:#69647b}
+@media(max-width:350px){footer button{padding-inline:6px}#organize select{padding-inline:6px}}
 </style>
 <main><header><div class="brand"><svg viewBox="0 0 40 40"><rect x="2" y="6" width="31" height="23" rx="6" transform="rotate(-17 17 18)" fill="#b9a5ff"/><rect x="5" y="12" width="34" height="24" rx="6" fill="#6139db"/><path d="M13 19v10m4-10v10m6-10v10m7-10v10" stroke="white" stroke-width="2"/><path d="M26 19v10" stroke="white"/></svg>Tasca</div><button id="portfolio">Backup e link</button><button data-icon="info" aria-label="Come usare Tasca" onclick="document.querySelector('#info').showModal()"></button></header>
 <div class="row"><h1>Le mie carte</h1><button class="primary" data-icon="plus" id="add">Aggiungi</button></div>
 <p id="storageAlert" role="alert" hidden></p><section hidden id="preview"><strong id="source"></strong><p id="summary"></p><button id="importNow" class="primary">Scegli come importare</button><button id="leave">Torna alle mie carte</button></section><article hidden><div id="banner"><div id="art"></div><div id="name"></div><div id="tag"></div></div>
 <button id="show" aria-label="Ingrandisci codice"><svg class="bars"></svg><span class="digits"></span></button>
-<footer><button id="expand" data-icon="expand">Schermo intero</button><button id="link" data-icon="link" aria-label="Copia il link di questa carta" title="Copia il link di questa carta"></button><button id="edit" data-icon="edit" aria-label="Modifica carta"></button></footer></article>
+<footer><button id="expand" data-icon="expand">Schermo intero</button><button id="favorite" hidden data-icon="star" aria-label="Preferita" aria-pressed="false"></button><button id="link" data-icon="link" aria-label="Copia il link di questa carta" title="Copia il link di questa carta"></button><button id="edit" data-icon="edit" aria-label="Modifica carta"></button></footer></article>
 <button id="saveTemp" class="primary" hidden>Aggiungi alle mie carte</button>
 <div id="empty" hidden>Aggiungi una carta per visualizzare il codice in cassa.</div>
-<h2 id="heading"></h2><div id="list"></div><div id="hint"></div></main>
+<h2 id="heading"></h2><div id="organize" hidden>
+<input id="search" type="search" placeholder="Cerca per nome" aria-label="Cerca per nome" autocomplete="off">
+<select id="order" aria-label="Ordina carte"><option value="new">Più nuove</option><option value="name">Nome A–Z</option></select>
+</div>
+<div id="list"></div><p id="noMatches" role="status" hidden>Nessuna carta trovata. Prova con un altro nome.</p><div id="hint"></div></main>
 <dialog id="tools"><div class="row"><h2>Backup e link</h2><button data-icon="close" aria-label="Chiudi" onclick="this.closest('dialog').close()"></button></div>
 <p id="count"></p>
 <button id="download" class="primary">Scarica backup</button>
@@ -68,6 +80,7 @@ details ol{padding-left:20px}details li+li{margin-top:7px}
 <p id="totals"></p><button id="combine" class="primary">Aggiungi solo le nuove</button><button id="keep" class="primary" hidden>Mantieni le mie carte</button><p id="loss"></p><button id="replace" class="danger">Sostituisci le mie carte</button><p id="fail" role="alert"></p></dialog>
 <dialog id="info"><div class="row"><h2>Come usare Tasca</h2><button data-icon="close" aria-label="Chiudi" onclick="this.closest('dialog').close()"></button></div><h3>Aggiungere una carta</h3>
 <p>Tocca <b>Aggiungi</b> e inquadra il codice o scegli una foto. La foto resta sul dispositivo. Puoi anche inserire il codice a mano scegliendo il formato della carta originale.</p>
+<h3>Trovare una carta</h3><p>Tocca la stella sulla carta per tenerla tra le preferite in cima alla lista. Con più carte puoi cercare per nome e scegliere l’ordine di visualizzazione.</p>
 <h3>Alla cassa</h3><p>Tocca il codice per ingrandirlo. Se il lettore fatica a leggerlo, aumenta la luminosità e ruota il telefono.</p>
 <p>Se il codice cambia a ogni utilizzo, apri l’app del negozio. Tasca conserva solo il codice che hai salvato.</p>
 <h3>Conservare le carte</h3><p>Le carte restano in questo browser. Prima di cambiare dispositivo o cancellare i dati del sito, vai in <b>Backup e link</b> e scegli <b>Scarica backup</b>.</p>

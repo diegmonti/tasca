@@ -2,6 +2,14 @@
 
 Portafoglio web per carte fedeltà. Scansiona una carta, scegli una foto o digita il codice. Tocca il codice per ingrandirlo alla cassa.
 
+Il dominio configurato per [Tasca](https://tasca.frugo.org/) è `tasca.frugo.org`. Se cambi dominio, esporta prima le carte dal vecchio indirizzo e importale nel nuovo.
+
+## Uso quotidiano
+
+- Tocca la stella sulla carta per tenerla in cima alla lista. Il backup JSON conserva le preferite. I link condividono solo i dati delle carte.
+- Con almeno due carte puoi cercare per nome anche senza accenti e scegliere tra ordine di inserimento e alfabetico. La scelta resta nel browser. Le preferite vengono prima in entrambi i casi.
+- In modalità ingrandita Tasca chiede al browser di mantenere lo schermo acceso finché il codice resta visibile. Il dispositivo può rifiutare la richiesta, ad esempio in modalità risparmio energetico.
+
 ## Come funziona
 
 Tasca è un sito statico in italiano. Generazione, scansione, importazione ed esportazione avvengono nel browser. La cartella `docs/` contiene l’app completa, comprese le librerie e il modulo WebAssembly. Non serve una compilazione.
@@ -23,7 +31,7 @@ Il frammento `#code=00123456&format=CODE128&name=Prova` apre una carta temporane
 
 In **Settings → Pages → Build and deployment**, seleziona **Deploy from a branch**, poi **main** e **/docs**. Salva. Apri l’indirizzo indicato da GitHub con la barra finale. Le modifiche successive a `docs/` sul ramo main vengono pubblicate automaticamente.
 
-Quando modifichi i file della PWA aggiorna la stessa versione della cache in `docs/app.js` e `docs/sw.js`. Mantieni il prefisso `tasca-pages-` e aggiorna in entrambi i file l’elenco delle risorse offline.
+Dopo aver modificato le risorse pubblicate, esegui `node scripts/offline.cjs` e includi `docs/sw.js` nello stesso commit. Lo script ricava la versione della cache dal contenuto dei file. Il test offline segnala un elenco obsoleto. Mantieni `docs/.nojekyll` e disabilita eventuali riscritture automatiche dei file sul server o sul CDN, perché il browser verifica l’integrità delle risorse prima di attivare un aggiornamento.
 
 ## Sviluppo
 
@@ -34,6 +42,8 @@ node tests/wallet.cjs
 node tests/symbols.cjs
 node tests/offline.cjs
 ```
+
+Per i test di interfaccia in Chromium vedi [tests/README.md](tests/README.md). GitHub Actions esegue entrambe le suite a ogni push e pull request.
 
 Il test offline simula la cache del browser e il percorso di un progetto GitHub Pages. Verifica anche su un dispositivo reale prima di affidarti alla modalità offline.
 

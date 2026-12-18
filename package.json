@@ -1,0 +1,12 @@
+{
+  "name": "tasca",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node tests/wallet.cjs && node tests/symbols.cjs && node tests/offline.cjs",
+    "test:browser": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}

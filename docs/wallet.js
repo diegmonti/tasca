@@ -6,6 +6,7 @@ const Wallet = (() => {
   const theme=c.theme??3
   if(![0,1,2,3].includes(theme))invalid()
   const card={name:c.name.trim(),code:c.code,format:c.format,theme}
+  if(c.favorite===true)card.favorite=true
   if(c.encoding!==undefined){
    if(c.encoding!=='hex'||!Symbols.matrix(c.format))invalid()
    card.encoding='hex';card.code=c.code.toUpperCase()
