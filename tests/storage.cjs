@@ -51,6 +51,17 @@ assert.equal(next[0].id,migrated[0].id)
 assert.equal(new Set(next.map(c=>c.id)).size,3)
 assert.deepEqual(store.load(),next)
 assert.deepEqual(Wallet.parse(Wallet.backup(next)),next)
+const styled=[{...next[0],color:'#aB12cd',icon:'heart',pattern:'waves'},...next.slice(1)]
+store.save(styled)
+const persisted=store.load()
+assert.deepEqual(persisted,[{...styled[0],color:'#AB12CD'},...next.slice(1)])
+assert.deepEqual(Wallet.parse(Wallet.backup(persisted)),persisted)
+for(const invalid of [{color:'red'},{icon:'constructor'},{pattern:'grid'}]){
+ assert.throws(()=>store.save([{...next[0],...invalid}]))
+ assert.deepEqual(store.load(),persisted)
+}
+store.save(next)
+assert.deepEqual(store.load(),next)
 store.save([])
 assert.deepEqual(store.load(),[])
 

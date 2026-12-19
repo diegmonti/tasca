@@ -4,10 +4,9 @@ star:'M12 2.8l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5-4.7-4.6 6.5-
 camera:'M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',photo:'M3 3h18v18H3zM3 17l6-6 4 4 3-3 5 5M16 7v1',
 plus:'M12 4v16M4 12h16',close:'M5 5l14 14M5 19L19 5',info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6M12 7v.5',
 expand:'M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6',link:'M9 15l6-6M10 7l3-3a5 5 0 0 1 7 7l-3 3m-3 3-3 3a5 5 0 0 1-7-7l3-3',edit:'M4 15L16 3q1-1 2 0l3 3q1 1 0 2L9 20l-6 1zM14 5l5 5',
-check:'M4 12l5 5L20 6',0:'M2 10h20l-3 10H5zM7 10l4-7m6 7-4-7M10 14v2m4-2v2',1:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',2:'M3 8h14v6q0 6-7 6t-7-6zM17 9h2a3 3 0 0 1 0 6h-2M7 3v2m5-2v2',3:'M2 5h20v14H2zM2 10h20M6 15h4'}
+check:'M4 12l5 5L20 6'}
 const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
 document.querySelectorAll('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon)))
-const colors=['#6540dc','#176d61','#ae4829','#345fae']
 const fruit='<svg viewBox="0 0 170 130" fill="none"><circle cx="102" cy="74" r="85" fill="#ffffff0e"/><g transform="rotate(15 97 77)"><circle cx="97" cy="84" r="51" fill="#ff9562"/><circle cx="97" cy="84" r="45" fill="#fff1bc"/>'+Array.from({length:8},(_,i)=>'<path transform="rotate('+45*i+' 97 84)" d="M95 77L80 49Q97 40 112 49L99 77Q97 81 95 77" fill="#ff8847"/>').join('')+'<path d="M95 33Q59 42 48 10Q78-2 95 33" fill="#b9f385"/><path d="M95 33Q98 2 128 2Q127 30 95 33" fill="#73e4ae"/></g><path fill="#fff4b6" d="M27 45q0 12 11 12-11 0-11 12 0-12-11-12 11 0 11-12M148 12q0 9 9 9-9 0-9 9 0-9-9-9 9 0 9-9"/></svg>'
 const demos=[['Fresco Market','4006381333931','EAN13'],['Libreria Luna','0012345678','CODE128'],['Caffè Roma','96385074','EAN8']].map(([name,code,format],theme)=>({name,code,format,theme,demo:true}))
 const editor=$('#editor'),fmt=$('#format'),big=$('#big')
@@ -76,6 +75,25 @@ favorite.onclick=()=>{
  cards=next
  render(updated)
 }
+function paintStyle(host,card){
+ const tone=Design.color(card)
+ host.style.setProperty('--tone',tone)
+ host.style.setProperty('--ink',Design.ink(tone))
+ host.dataset.pattern=card.pattern||''
+}
+
+// The editor and the saved card use the same contrast and artwork.
+function paintBanner(host,card,prefix=''){
+ paintStyle(host,card)
+ const art=host.querySelector('.card-art')
+ const useFruit=card.theme===0&&!card.icon
+ art.classList.toggle('fruit',useFruit)
+ art.innerHTML=useFruit?fruit:Design.svg(Design.icon(card))
+ host.querySelector('.card-name').textContent=card.name||'Nome della carta'
+ const format=Array.from(fmt.options).find(option=>option.value===card.format)
+ host.querySelector('.card-tag').textContent=prefix+(format?.text||card.format||'')
+}
+
 function render(c){
  $('#preview').hidden=!incoming
  $('#edit').hidden=!!incoming||!!c?.demo||!!c?.temp
@@ -89,8 +107,7 @@ function render(c){
  $('article').hidden=!c;$('#empty').hidden=!!c;$('#saveTemp').hidden=!c?.temp
  if(c){
   display(c,'#show')
-  $('#name').textContent=c.name;$('#tag').textContent=(c.demo?'Solo per prova · ':incoming?'Anteprima · ':c.temp?'Non salvata · ':'')+Array.from(fmt.options).find(o=>o.value===c.format).text
-  $('#banner').style.setProperty('--tone',colors[c.theme]);$('#art').innerHTML=c.theme===0?fruit:'<div style="height:100%;padding:20px;transform:rotate(12deg);color:#ffffffaa">'+icon(c.theme)+'</div>'
+  paintBanner($('#banner'),c,c.demo?'Solo per prova · ':incoming?'Anteprima · ':c.temp?'Non salvata · ':'')
  }
  favorite.hidden=!!incoming||!cards.includes(c)
  favorite.setAttribute('aria-pressed',String(c?.favorite===true))
@@ -110,9 +127,10 @@ function renderList(){
  $('#heading').textContent=incoming?'Carte in anteprima':cards.length?'Carte salvate':list.length?'Carte di esempio':''
  $('#list').replaceChildren()
  list.forEach(item=>{
- const b=document.createElement('button'),color=colors[item.theme]
+ const b=document.createElement('button')
+ paintStyle(b,item)
  b.className='tile';b.setAttribute('aria-pressed',item===c)
- b.innerHTML='<i style="color:'+color+';background:'+color+'19">'+icon(item.theme)+'</i><span></span>'+(item===c?icon('check'):'')
+ b.innerHTML='<i aria-hidden="true">'+Design.svg(Design.icon(item))+'</i><span></span>'+(item===c?icon('check'):'')
  b.querySelector('span').textContent=item.name
  const sub=document.createElement('small');sub.textContent=item.encoding?caption(item):'•••• '+item.code.slice(-4);b.querySelector('span').append(sub)
  if(item.favorite===true){
@@ -185,6 +203,7 @@ function edit(c){
  $('form .primary').textContent=editing?'Salva modifiche':'Salva carta'
  $('#remove').hidden=!editing
  $('#scanned').textContent='';$('#encoding').value=c?.encoding||'text';$('#error').textContent='';$('#label').value=c?.name||'';$('#code').value=c?.code||'';fmt.value=c?.format||'CODE128';$('#theme').selectedIndex=c?.theme||0;fmt.onchange();editor.showModal()
+ Customize.edit(c)
 }
 fmt.onchange=()=>{
  const two=Symbols.matrix(fmt.value)
@@ -209,6 +228,8 @@ $('form').onsubmit=async e=>{
  e.preventDefault()
  const c={name:$('#label').value.trim(),code:$('#code').value,format:fmt.value,theme:$('#theme').selectedIndex}
  Organize.apply(c,editing)
+ Customize.apply(c)
+ if(c.color)c.color=c.color.toUpperCase()
  if(editing)c.id=editing.id
  if(editing?.favorite===true)c.favorite=true
  if($('#encoding').value==='hex'){c.encoding='hex';c.code=c.code.replace(/\s/g,'').toUpperCase()}
@@ -272,11 +293,11 @@ $('#importNow').onclick=()=>{
  const lost=cards.filter(c=>!unique.some(x=>Wallet.id(x)===Wallet.id(c))).length
  $('#totals').textContent=added===0?'Tutti i codici in anteprima sono già tra le tue carte.':(added===1?'Puoi aggiungere 1 nuova carta.':'Puoi aggiungere '+added+' nuove carte.')+(skipped?' '+(skipped===1?'Un duplicato verrà ignorato.':skipped+' duplicati verranno ignorati.'):'')+(cards.length?' Le carte già salvate resteranno invariate.':'')
  $('#combine').textContent=added?'Aggiungi '+quantity(added):'Nessuna nuova carta'
- $('#loss').textContent=cards.length?'Se sostituisci le tue carte, resteranno solo quelle in anteprima, con i dati importati, incluse note e statistiche di utilizzo.'+(lost?' Perderai '+quantity(lost)+'.':''):''
+ $('#loss').textContent=cards.length?'Se sostituisci le tue carte, resteranno solo quelle in anteprima, con i dati importati, incluse personalizzazioni, note e statistiche di utilizzo.'+(lost?' Perderai '+quantity(lost)+'.':''):''
  $('#keep').hidden=!!added
  $('#keep').onclick=()=>{importDialog.close();clearLink();start()}
  $('#combine').hidden=!added;$('#combine').disabled=!added||!readable
- const fields=['name','theme','favorite','notes','useCount','lastUsedAt']
+ const fields=['name','theme','color','icon','pattern','favorite','notes','useCount','lastUsedAt']
  const identical=unique.length===cards.length&&unique.every((c,i)=>
   Wallet.id(c)===Wallet.id(cards[i])&&fields.every(field=>c[field]===cards[i][field]))
  $('#replace').hidden=!cards.length||identical

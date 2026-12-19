@@ -8,7 +8,12 @@ window.Backup=(()=>{
 
  // Only changes to the wallet itself need a new backup. Viewing a code does not.
  async function fingerprint(items){
-  const payload=items.map(c=>[c.format,c.encoding,c.code,c.name,c.theme,!!c.favorite,c.notes])
+  const payload=items.map(c=>{
+   const fields=[c.format,c.encoding,c.code,c.name,c.theme,!!c.favorite,c.notes]
+   // Keep existing backup fingerprints valid for uncustomized cards.
+   if(c.color||c.icon||c.pattern)fields.push(c.color?.toUpperCase(),c.icon,c.pattern)
+   return fields
+  })
   const bytes=new TextEncoder().encode(JSON.stringify(payload))
   const hash=await crypto.subtle.digest('SHA-256',bytes)
   return btoa(String.fromCharCode(...new Uint8Array(hash)))

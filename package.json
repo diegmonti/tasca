@@ -1,10 +1,12 @@
 {
   "name": "tasca",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "test": "node tests/wallet.cjs && node tests/storage.cjs && node tests/symbols.cjs && node tests/offline.cjs",
+    "test": "node tests/design.cjs && node tests/wallet.cjs && node tests/storage.cjs && node tests/symbols.cjs && node tests/offline.cjs",
     "test:browser": "playwright test"
   },
   "devDependencies": {

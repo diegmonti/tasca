@@ -42,7 +42,7 @@ async function acceptResult(r,id){
   barcode(c)
   await Symbols.verify(c,Symbols.modern(c.format)?null:await linearImage(c))
   if(id!==session)return
-  fmt.value=c.format;$('#encoding').value=c.encoding||'text';fmt.onchange()
+  fmt.value=c.format;$('#encoding').value=c.encoding||'text';fmt.onchange();Customize.refresh()
   $('#code').value=c.code
   $('#error').textContent=''
   $('#scanned').textContent='Codice letto ('+fmt.selectedOptions[0].text+'). '+($('#label').value.trim()?'Controlla i dati prima di salvare.':'Dai un nome alla carta e salvala.')

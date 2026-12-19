@@ -1,4 +1,5 @@
 const Wallet = (() => {
+ const design=typeof module==='undefined'?Design:require('./design.js')
  // Leave room for identifiers on a full 512 KB legacy wallet.
  const version=2,limit=640*1024,linkLimit=512*1024,encoder=new TextEncoder()
  const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i
@@ -8,6 +9,18 @@ const Wallet = (() => {
   const theme=c.theme??3
   if(![0,1,2,3].includes(theme))invalid()
   const card={name:c.name.trim(),code:c.code,format:c.format,theme}
+  if(c.color!==undefined){
+   if(!design.validColor(c.color))invalid()
+   card.color=c.color.toUpperCase()
+  }
+  if(c.icon!==undefined){
+   if(!design.validIcon(c.icon))invalid()
+   card.icon=c.icon
+  }
+  if(c.pattern!==undefined){
+   if(!['dots','waves'].includes(c.pattern))invalid()
+   card.pattern=c.pattern
+  }
   if(c.favorite===true)card.favorite=true
   if(c.id!==undefined){
    if(typeof c.id!=='string'||!uuid.test(c.id))invalid()

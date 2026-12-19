@@ -23,6 +23,27 @@ async function test(){
  assert.deepEqual(w.parse(JSON.stringify({version:1,cards:starred})),starred)
  assert.deepEqual(w.merge([],detailed),detailed)
  assert.deepEqual(await w.decode(await w.encode(detailed)),cards)
+ const design={color:'#0A1B2C',icon:'heart',pattern:'dots'}
+ for(const style of [design,{color:'#030FFF'},{icon:'star'},{pattern:'waves'}]){
+  const styled=[{...detailed[0],...style},cards[1]]
+  const file=w.backup(styled)
+  assert.equal(JSON.parse(file).version,2)
+  assert.deepEqual(w.parse(file),styled)
+  assert.deepEqual(w.merge([],styled),styled)
+  assert.deepEqual(w.merge(cards,styled),cards)
+  assert.equal(await w.encode(styled),s)
+ }
+ assert.deepEqual(w.normalize({...cards[0],color:'#0a1B2c'}),{...cards[0],color:'#0A1B2C'})
+ assert.deepEqual(w.parse(JSON.stringify({version:2,cards})),cards)
+ for(const invalid of [
+  {color:null},{color:123},{color:['#AABBCC']},{color:'#abc'},{color:'#abcdef00'},{color:'#00ff00;display:none'},
+  {icon:'__proto__'},{icon:'unknown'},{icon:['heart']},{icon:null},{icon:'<svg>'},
+  {pattern:'dots '},{pattern:'stars'},{pattern:['waves']},{pattern:null}
+ ]){
+  const modified=[{...cards[0],...invalid}]
+  assert.throws(()=>w.parse(JSON.stringify({version:2,cards:modified})))
+  assert.throws(()=>w.backup(modified))
+ }
  for(const invalid of [{id:123},{id:'invalid'},{notes:'a'.repeat(501)},{notes:42},{lastUsedAt:8640000000000001},{lastUsedAt:-1},{useCount:1.5},{useCount:-1},{useCount:'2'}]){
   assert.throws(()=>w.parse(JSON.stringify({version:2,cards:[{...cards[0],...invalid}]})))
  }

@@ -27,4 +27,4 @@ jobs:
       - if: matrix.browser == 'chromium'
         run: npm run test:browser
       - if: matrix.browser != 'chromium'
-        run: npm run test:browser -- usage.spec.cjs migration.spec.cjs organize.spec.cjs
+        run: npm run test:browser -- usage.spec.cjs migration.spec.cjs organize.spec.cjs appearance.spec.cjs customize.spec.cjs
