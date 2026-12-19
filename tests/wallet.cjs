@@ -16,6 +16,17 @@ async function test(){
  assert.deepEqual(w.parse(w.backup(cards)),cards)
  assert.deepEqual(w.parse(JSON.stringify(cards)),cards)
  assert.deepEqual(w.merge([cards[0]],[{...cards[0],name:'altro'},...cards]),cards)
+ const detailed=[{...starred[0],id:crypto.randomUUID(),notes:'Due righe\nBuono',useCount:12,lastUsedAt:1700000000000},cards[1]]
+ const json=w.backup(detailed)
+ assert.equal(JSON.parse(json).version,2)
+ assert.deepEqual(w.parse(json),detailed)
+ assert.deepEqual(w.parse(JSON.stringify({version:1,cards:starred})),starred)
+ assert.deepEqual(w.merge([],detailed),detailed)
+ assert.deepEqual(await w.decode(await w.encode(detailed)),cards)
+ for(const invalid of [{id:123},{id:'invalid'},{notes:'a'.repeat(501)},{notes:42},{lastUsedAt:8640000000000001},{lastUsedAt:-1},{useCount:1.5},{useCount:-1},{useCount:'2'}]){
+  assert.throws(()=>w.parse(JSON.stringify({version:2,cards:[{...cards[0],...invalid}]})))
+ }
+ assert.throws(()=>w.parse(JSON.stringify({version:3,cards})))
  assert.throws(()=>w.parse('{"version":2,"cards":[]}'))
  assert.throws(()=>w.parse('['+JSON.stringify({...cards[1],code:'4006381333930'})+']'))
  await assert.rejects(w.decode('z.invalid'))

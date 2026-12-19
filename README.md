@@ -4,10 +4,17 @@ Portafoglio web per carte fedeltà. Scansiona una carta, scegli una foto o digit
 
 Il dominio configurato per [Tasca](https://tasca.frugo.org/) è `tasca.frugo.org`. Se cambi dominio, esporta prima le carte dal vecchio indirizzo e importale nel nuovo.
 
+## Aggiornamenti
+
+Apri il pulsante informazioni per consultare versione, novità e stato offline. Tasca verifica gli aggiornamenti all’apertura, quando torna la connessione e al ritorno in primo piano se sono passati almeno 30 minuti. Puoi anche scegliere **Verifica aggiornamenti**. Quando la nuova versione è pronta, scegli **Aggiorna** oppure **Più tardi**. Le altre schede mantengono le modifiche in corso.
+
+Per il primo passaggio dalla versione priva di avviso, apri Tasca online, attendi il download, chiudi tutte le schede e le finestre di Tasca e riapri l’app. Controlla che la versione indicata sia 1.3.0.
+
 ## Uso quotidiano
 
 - Tocca la stella sulla carta per tenerla in cima alla lista. Il backup JSON conserva le preferite. I link condividono solo i dati delle carte.
-- Con almeno due carte puoi cercare per nome anche senza accenti e scegliere tra ordine di inserimento e alfabetico. La scelta resta nel browser. Le preferite vengono prima in entrambi i casi.
+- Con almeno due carte puoi cercare per nome anche senza accenti, filtrare per categoria e ordinare per inserimento, nome, ultimo uso o frequenza. L’ordine resta nel browser. Le preferite vengono sempre prima.
+- L’apertura a schermo intero di una carta salvata registra un utilizzo. Le anteprime e le carte temporanee sono escluse. Puoi aggiungere note fino a 500 caratteri dalla schermata di modifica.
 - In modalità ingrandita Tasca chiede al browser di mantenere lo schermo acceso finché il codice resta visibile. Il dispositivo può rifiutare la richiesta, ad esempio in modalità risparmio energetico.
 
 ## Come funziona
@@ -22,6 +29,10 @@ Tasca è un sito statico in italiano. Generazione, scansione, importazione ed es
 ## Dati e backup
 
 Le carte sono salvate nel localStorage dell’origine corrente. I siti sullo stesso dominio, anche se pubblicati in cartelle diverse, condividono l’origine. Per isolare Tasca da altri progetti Pages puoi usare un dominio dedicato. Evita di salvare dati sensibili. Cancellare i dati del sito può eliminare le carte.
+
+Al primo avvio, Tasca migra i dati da `tasca.v1` a `tasca.v2`, assegna un identificatore stabile a ogni carta e rimuove la vecchia copia solo dopo aver salvato quella nuova. I backup JSON versione 2 conservano note, preferite e statistiche di utilizzo. Il limite è 1.000 carte e 640 KiB. Puoi importare anche backup versione 1 e i precedenti elenchi JSON. I link escludono identificatori, preferite, note e statistiche.
+
+In **Backup e link** puoi scaricare tutte le carte oppure selezionarne alcune e, sui browser compatibili, condividere il file tramite il menu di sistema. La data indica l’avvio di un’esportazione completa. Verifica che il file sia stato salvato. Il promemoria considera le modifiche alle carte, incluse note e preferite, e ignora le sole variazioni di utilizzo. In **Spazio e conservazione dei dati** puoi consultare la dimensione delle carte e richiedere l’archiviazione persistente al browser.
 
 Per trasferire le carte scegli **Backup e link → Scarica backup** sul vecchio sito, poi **Backup e link → Apri un backup** sul nuovo sito. Controlla l’anteprima e aggiungi le carte che mancano. Conserva il file in privato. Non caricare mai backup, foto o codici personali nel repository.
 
@@ -39,6 +50,7 @@ Per avviare un server locale usa `python3 -m http.server 8000 --directory docs -
 
 ```sh
 node tests/wallet.cjs
+node tests/storage.cjs
 node tests/symbols.cjs
 node tests/offline.cjs
 ```

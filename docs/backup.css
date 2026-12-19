@@ -1,0 +1,11 @@
+#backupReminder{margin:18px auto;color:#502ac2;background:#eee9ff;padding:10px 14px}
+#tools #count{margin-bottom:5px}
+#tools #backupChanges{color:#554491;font-weight:600;margin-bottom:8px}
+#tools #backupResult:not(:empty){padding:8px 0}
+#backupSelect label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+#backupSelect input{width:20px;height:20px;margin:0;accent-color:#6139db;flex:none}
+#backupChoices{max-height:28dvh;overflow:auto;background:#f6f5fa;border-radius:12px;padding:0 12px}
+#backupChoices label+label{border-top:1px solid #e6e1f3}
+#shareBackup,#persistStorage{background:#eee9ff;color:#502ac2}
+#backupStorage{margin:0 0 12px}
+#tools #persistState{font-weight:600;margin-block:6px}

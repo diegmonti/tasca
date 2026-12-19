@@ -4,6 +4,7 @@ Esegui questi comandi dalla radice del repository con Node.js 22 o successivo.
 
 ```sh
 node tests/wallet.cjs
+node tests/storage.cjs
 node tests/symbols.cjs
 node tests/offline.cjs
 ```
@@ -22,6 +23,16 @@ npm run test:browser
 ```
 
 Playwright avvia il server locale sulla porta 4173. Per usare Chromium già installato su Linux puoi omettere il comando di installazione del browser ed eseguire `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm run test:browser`.
+
+La suite completa usa Chromium. GitHub Actions esegue anche i test di migrazione, ricerca, ordinamento, note e filtri su Firefox e WebKit. Per ripeterli localmente esegui
+
+```sh
+npx playwright install --with-deps firefox webkit
+TASCA_BROWSER=firefox npm run test:browser -- usage.spec.cjs migration.spec.cjs organize.spec.cjs
+TASCA_BROWSER=webkit npm run test:browser -- usage.spec.cjs migration.spec.cjs organize.spec.cjs
+```
+
+I test degli aggiornamenti usano due versioni servite su una stessa origine locale. Condivisione nativa e richiesta di persistenza sono simulate.
 
 Dopo modifiche alle risorse dell’app, rigenera il manifest con `node scripts/offline.cjs` prima dei test.
 

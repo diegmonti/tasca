@@ -1,0 +1,68 @@
+const {test,expect}=require('@playwright/test')
+
+test.beforeEach(async({page})=>{
+ await page.goto('/')
+ await page.evaluate(()=>{
+  localStorage.setItem('tasca.v1',JSON.stringify(['Mercato','Libreria','Caffè'].map((name,i)=>({
+   name,theme:i,format:'CODE128',code:'0000'+i
+  }))))
+ })
+ await page.reload()
+ await expect(page.locator('.tile')).toHaveCount(3)
+})
+
+test('filtra insieme per categoria e nome, salva e cancella le note',async({page})=>{
+ const tiles=page.locator('.tile')
+ await page.selectOption('#category',{label:'Spesa'})
+ await expect(tiles).toHaveCount(1)
+ await expect(tiles.first()).toContainText('Mercato')
+ await page.fill('#search','caffe')
+ await expect(tiles).toHaveCount(0)
+ await page.selectOption('#category',{label:'Caffè'})
+ await expect(tiles).toHaveCount(1)
+ await tiles.first().click()
+ await page.click('#edit')
+ const text='Solo il lunedì\n<b>2 per 1</b>'
+ await page.fill('#notes',text)
+ await page.click('#editor form .primary')
+ await page.reload()
+ await page.locator('.tile',{hasText:'Caffè'}).click()
+ await page.click('#cardNotes summary')
+ await expect(page.locator('#cardNotes p')).toHaveText(text)
+ await page.click('#edit')
+ await expect(page.locator('#notes')).toHaveValue(text)
+ await page.fill('#notes','')
+ await page.click('#editor form .primary')
+ await expect(page.locator('#cardNotes')).toBeHidden()
+})
+
+test('conta solo le aperture a schermo intero e conserva l’utilizzo dopo una modifica',async({page})=>{
+ const first=page.locator('.tile').first()
+ const enlarge=async button=>{
+  await page.click(button)
+  await page.click('#big button')
+ }
+ await page.selectOption('#order','recent')
+ await page.locator('.tile',{hasText:'Caffè'}).click()
+ await expect(first).toContainText('Mercato')
+ await enlarge('#show')
+ await enlarge('#expand')
+ await expect(first).toContainText('Caffè')
+ await page.click('#edit')
+ await page.fill('#label','Bar Centrale')
+ await page.click('#editor form .primary')
+ await page.locator('.tile',{hasText:'Libreria'}).click()
+ await enlarge('#expand')
+ await expect(first).toContainText('Libreria')
+ await page.selectOption('#order','frequent')
+ await expect(first).toContainText('Bar Centrale')
+ await page.reload()
+ await expect(page.locator('#order')).toHaveValue('frequent')
+ await expect(page.locator('#name')).toHaveText('Bar Centrale')
+ await page.goto('/#code=00000&name=Prova')
+ await expect(page.locator('#name')).toHaveText('Prova')
+ await enlarge('#show')
+ await page.goto('/')
+ await page.selectOption('#order','recent')
+ await expect(first).toContainText('Libreria')
+})

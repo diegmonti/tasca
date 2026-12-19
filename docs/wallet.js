@@ -1,16 +1,36 @@
 const Wallet = (() => {
- const limit=512*1024, encoder=new TextEncoder()
+ // Leave room for identifiers on a full 512 KB legacy wallet.
+ const version=2,limit=640*1024,linkLimit=512*1024,encoder=new TextEncoder()
+ const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i
  const invalid=()=>{throw Error('Tasca non riesce a leggere queste carte. Controlla che il link sia completo o scegli un backup creato con Tasca.')}
- function clean(c) {
+ function normalize(c) {
   if(!c||typeof c.name!=='string'||!c.name.trim()||c.name.length>36||typeof c.format!=='string'||typeof c.code!=='string')invalid()
   const theme=c.theme??3
   if(![0,1,2,3].includes(theme))invalid()
   const card={name:c.name.trim(),code:c.code,format:c.format,theme}
   if(c.favorite===true)card.favorite=true
+  if(c.id!==undefined){
+   if(typeof c.id!=='string'||!uuid.test(c.id))invalid()
+   card.id=c.id.toLowerCase()
+  }
+  if(c.notes!==undefined){
+   if(typeof c.notes!=='string'||c.notes.length>500)invalid()
+   card.notes=c.notes
+  }
+  for(const field of ['lastUsedAt','useCount']){
+   if(c[field]===undefined)continue
+   if(!Number.isSafeInteger(c[field])||c[field]<0)invalid()
+   if(field==='lastUsedAt'&&c[field]>8640000000000000)invalid()
+   card[field]=c[field]
+  }
   if(c.encoding!==undefined){
    if(c.encoding!=='hex'||!Symbols.matrix(c.format))invalid()
    card.encoding='hex';card.code=c.code.toUpperCase()
   }
+  return card
+ }
+ function clean(c){
+  const card=normalize(c)
   barcode(card)
   return card
  }
@@ -27,12 +47,18 @@ const Wallet = (() => {
   if(typeof json!=='string'||encoder.encode(json).length>limit)invalid()
   let data
   try{data=JSON.parse(json)}catch{invalid()}
-  if(!Array.isArray(data)&&data?.version!==1)invalid()
+  if(!Array.isArray(data)&&data?.version!==1&&data?.version!==version)invalid()
   const rows=Array.isArray(data)?data:data.cards
   if(!Array.isArray(rows)||!rows.length||rows.length>1000)invalid()
   return rows.map(clean)
  }
- function backup(cards){return JSON.stringify({version:1,cards:cards.map(clean)},null,2)}
+ function serialize(cards){
+  if(cards.length>1000)throw Error('Limite di 1000 carte superato.')
+  const json=JSON.stringify({version,cards})
+  if(encoder.encode(json).length>limit)throw Error('Il backup supererebbe '+limit/1024+' KB. Scarica una copia delle carte prima di liberare spazio.')
+  return json
+ }
+ function backup(cards){return serialize(cards.map(clean))}
  async function transform(bytes,stream){
   const reader=new Blob([bytes]).stream().pipeThrough(stream).getReader()
   const chunks=[]
@@ -41,14 +67,14 @@ const Wallet = (() => {
    const {value,done}=await reader.read()
    if(done)break
    size+=value.length
-   if(size>limit){await reader.cancel();invalid()}
+   if(size>linkLimit){await reader.cancel();invalid()}
    chunks.push(value)
   }
   return new Uint8Array(await new Blob(chunks).arrayBuffer())
  }
  async function encode(cards){
   const bytes=encoder.encode(JSON.stringify([1,cards.map(({name,format,code,theme,encoding})=>encoding?[name,format,code,theme,encoding]:[name,format,code,theme])]))
-  if(!cards.length||cards.length>1000||bytes.length>limit)invalid()
+  if(!cards.length||cards.length>1000||bytes.length>linkLimit)invalid()
   const compressed=typeof CompressionStream!=='undefined'
   const out=compressed?await transform(bytes,new CompressionStream('deflate')):bytes
   if(out.length>24000)throw Error('Le carte sono troppe per un solo link. Scegli Scarica backup.')
@@ -69,6 +95,6 @@ const Wallet = (() => {
    })
   }catch{invalid()}
  }
- return {id,merge,parse,backup,encode,decode,limit}
+ return {id,merge,parse,backup,encode,decode,limit,version,clean,normalize,serialize}
 })()
 if(typeof module!=='undefined')module.exports=Wallet

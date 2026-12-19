@@ -10,7 +10,7 @@ document.querySelectorAll('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterb
 const colors=['#6540dc','#176d61','#ae4829','#345fae']
 const fruit='<svg viewBox="0 0 170 130" fill="none"><circle cx="102" cy="74" r="85" fill="#ffffff0e"/><g transform="rotate(15 97 77)"><circle cx="97" cy="84" r="51" fill="#ff9562"/><circle cx="97" cy="84" r="45" fill="#fff1bc"/>'+Array.from({length:8},(_,i)=>'<path transform="rotate('+45*i+' 97 84)" d="M95 77L80 49Q97 40 112 49L99 77Q97 81 95 77" fill="#ff8847"/>').join('')+'<path d="M95 33Q59 42 48 10Q78-2 95 33" fill="#b9f385"/><path d="M95 33Q98 2 128 2Q127 30 95 33" fill="#73e4ae"/></g><path fill="#fff4b6" d="M27 45q0 12 11 12-11 0-11 12 0-12-11-12 11 0 11-12M148 12q0 9 9 9-9 0-9 9 0-9-9-9 9 0 9-9"/></svg>'
 const demos=[['Fresco Market','4006381333931','EAN13'],['Libreria Luna','0012345678','CODE128'],['Caffè Roma','96385074','EAN8']].map(([name,code,format],theme)=>({name,code,format,theme,demo:true}))
-const key='tasca.v1',editor=$('#editor'),fmt=$('#format'),big=$('#big')
+const editor=$('#editor'),fmt=$('#format'),big=$('#big')
 let cards=[],current,editing,timer,readable=true
 const quantity=n=>n===1?'1 carta':n+' carte'
 const savedCount=n=>quantity(n)+(n===1?' salvata':' salvate')
@@ -56,23 +56,16 @@ async function display(c,selector){
 async function verifyCards(items){
  for(const c of items)if(Symbols.modern(c.format))await Symbols.verify(c)
 }
-try{cards=JSON.parse(localStorage.getItem(key)||'[]');cards.forEach(c=>{barcode(c);if(typeof c.name!=='string'||!colors[c.theme])throw Error()})}catch{cards=[];readable=false;$('#storageAlert').hidden=false;$('#storageAlert').textContent=storageError}
+try{
+ cards=CardStore.load()
+}catch{
+ readable=false
+ $('#storageAlert').hidden=false
+ $('#storageAlert').textContent=storageError
+}
 let incoming=null,revision=0
-const search=$('#search'),order=$('#order'),favorite=$('#favorite')
-const byName=new Intl.Collator('it',{sensitivity:'base',numeric:true})
-const fold=name=>name.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase()
-try{if(localStorage.getItem('tasca.order')==='name')order.value='name'}catch{}
-function orderedCards(){
- const query=fold(search.value.trim())
- return cards.filter(item=>fold(item.name).includes(query)).sort((a,b)=>
-  Number(b.favorite===true)-Number(a.favorite===true)||
-  (order.value==='name'?byName.compare(a.name,b.name):0))
-}
-search.oninput=renderList
-order.onchange=()=>{
- try{localStorage.setItem('tasca.order',order.value)}catch{notify('Ordine applicato solo per questa sessione.')}
- renderList()
-}
+const favorite=$('#favorite')
+function orderedCards(){return Organize.ordered(cards)}
 favorite.onclick=()=>{
  if(!cards.includes(current)||incoming)return
  const updated={...current}
@@ -103,10 +96,12 @@ function render(c){
  favorite.setAttribute('aria-pressed',String(c?.favorite===true))
  favorite.title=c?.favorite?'Rimuovi dalle preferite':'Aggiungi alle preferite'
  $('#organize').hidden=!!incoming||cards.length<2||!!c?.temp
- search.value=''
+ Organize.reset(c)
+ Organize.show(c)
  renderList()
- $('#hint').textContent=incoming?'':c?.demo?'Tocca Aggiungi per salvare la tua prima carta. Gli esempi spariranno da soli.':cards.length?'Le carte restano in questo browser. Per conservarne una copia, apri Backup e link.':''
+ $('#hint').textContent=incoming?'':c?.demo?'Tocca Aggiungi per salvare la tua prima carta. Gli esempi spariranno da soli.':''
  if(c?.temp){const b=document.createElement('button');b.textContent='Torna alle mie carte';b.onclick=()=>{clearLink();start()};$('#hint').append(b)}
+ window.Backup?.refresh()
 }
 function renderList(){
  const c=current
@@ -130,7 +125,7 @@ function renderList(){
 }
 function clearLink(){revision++;incoming=null;if(location.hash||location.search)history.replaceState(null,'',location.pathname)}
 async function start(){
- search.value=''
+ Organize.reset()
  const ticket=++revision
  incoming=null
  if(big.open)big.close()
@@ -157,7 +152,7 @@ async function start(){
  render(orderedCards()[0]||demos[0])
 }
 window.onhashchange=start;start()
-$('#show').onclick=$('#expand').onclick=()=>{display(current,'#big');$('#big h2').textContent=current.name;big.showModal();syncWakeLock()}
+$('#show').onclick=$('#expand').onclick=()=>{display(current,'#big');$('#big h2').textContent=current.name;big.showModal();syncWakeLock();Organize.recordUse()}
 
 // Keep the scanner-facing screen awake only while the enlarged code is visible.
 let screenLock,lockRequest=0
@@ -183,6 +178,7 @@ $('#link').onclick=async()=>{
  try{await navigator.clipboard.writeText(url);notify('Link della carta copiato. Chi lo riceve può leggere il codice.')}catch{prompt('Copia il link della carta. Chi lo riceve può leggere il codice.',url)}
 }
 function edit(c){
+ Organize.edit(c)
  editing=cards.includes(c)?c:null
  $('#title').textContent=editing?'Modifica carta':c?.temp?'Carta da link':'Nuova carta'
  $('#captureHint').textContent=c?'Per cambiare il codice, scansionalo di nuovo o scegli una foto.':'Scansiona la carta, scegli una foto o compila i campi a mano.'
@@ -212,6 +208,8 @@ function save(next,c){
 $('form').onsubmit=async e=>{
  e.preventDefault()
  const c={name:$('#label').value.trim(),code:$('#code').value,format:fmt.value,theme:$('#theme').selectedIndex}
+ Organize.apply(c,editing)
+ if(editing)c.id=editing.id
  if(editing?.favorite===true)c.favorite=true
  if($('#encoding').value==='hex'){c.encoding='hex';c.code=c.code.replace(/\s/g,'').toUpperCase()}
  const submit=$('form .primary')
@@ -223,10 +221,7 @@ $('#remove').onclick=()=>{if(confirm('Eliminare «'+editing.name+'» da questo b
 
 function persist(next){
  if(!readable)throw Error(storageError)
- if(new Blob([JSON.stringify({version:1,cards:next},null,2)]).size>Wallet.limit)throw Error('Il backup supererebbe 512 KB. Scarica una copia delle carte prima di liberare spazio.')
- if(next.length>1000)throw Error('Limite di 1000 carte superato.')
- if(JSON.stringify(cards)!==JSON.stringify(JSON.parse(localStorage.getItem(key)||'[]')))throw Error('Le carte sono cambiate in un’altra scheda. Ricarica la pagina e riprova.')
- try{localStorage.setItem(key,JSON.stringify(next))}catch{throw Error('Salvataggio non riuscito. Controlla lo spazio disponibile e i permessi del browser.')}
+ CardStore.save(next)
 }
 function preview(items,source){
  incoming={items,source}
@@ -242,6 +237,7 @@ $('#portfolio').onclick=()=>{
  $('#count').textContent=cards.length?savedCount(cards.length)+' in questo browser.':'Non hai ancora salvato carte. Puoi aprire un backup per recuperarle.'
  $('#copyAll').disabled=$('#download').disabled=!cards.length
  toolsDialog.showModal()
+ window.Backup?.refresh()
 }
 $('#copyAll').onclick=async()=>{
  $('#issue').textContent=''
@@ -258,22 +254,13 @@ $('#copyAll').onclick=async()=>{
   }
  }catch(e){$('#issue').textContent=e.message}
 }
-$('#download').onclick=()=>{
- try{
-  const a=document.createElement('a')
-  a.href=URL.createObjectURL(new Blob([Wallet.backup(cards)],{type:'application/json'}))
-  a.download='tasca.json'
-  document.body.append(a);a.click();a.remove()
-  setTimeout(()=>URL.revokeObjectURL(a.href),60000)
- }catch(e){$('#issue').textContent=e.message}
-}
 $('#upload').onclick=()=>fileInput.click()
 fileInput.onchange=async()=>{
  const file=fileInput.files[0]
  if(!file)return
  fileInput.value=''
  try{
-  if(file.size>Wallet.limit)throw Error('Questo file supera il limite di 512 KB. Scegli un backup più piccolo.')
+  if(file.size>Wallet.limit)throw Error('Questo file supera il limite di '+Wallet.limit/1024+' KB. Scegli un backup più piccolo.')
   const items=Wallet.parse(await file.text());await verifyCards(items)
   toolsDialog.close();clearLink();preview(items,'Backup · '+file.name.slice(0,48))
  }catch(e){$('#issue').textContent=e.message}
@@ -285,11 +272,13 @@ $('#importNow').onclick=()=>{
  const lost=cards.filter(c=>!unique.some(x=>Wallet.id(x)===Wallet.id(c))).length
  $('#totals').textContent=added===0?'Tutti i codici in anteprima sono già tra le tue carte.':(added===1?'Puoi aggiungere 1 nuova carta.':'Puoi aggiungere '+added+' nuove carte.')+(skipped?' '+(skipped===1?'Un duplicato verrà ignorato.':skipped+' duplicati verranno ignorati.'):'')+(cards.length?' Le carte già salvate resteranno invariate.':'')
  $('#combine').textContent=added?'Aggiungi '+quantity(added):'Nessuna nuova carta'
- $('#loss').textContent=cards.length?'Se sostituisci le tue carte, resteranno solo quelle in anteprima, con i nomi, le categorie e le preferenze importate.'+(lost?' Perderai '+quantity(lost)+'.':''):''
+ $('#loss').textContent=cards.length?'Se sostituisci le tue carte, resteranno solo quelle in anteprima, con i dati importati, incluse note e statistiche di utilizzo.'+(lost?' Perderai '+quantity(lost)+'.':''):''
  $('#keep').hidden=!!added
  $('#keep').onclick=()=>{importDialog.close();clearLink();start()}
  $('#combine').hidden=!added;$('#combine').disabled=!added||!readable
- const identical=unique.length===cards.length&&unique.every((c,i)=>Wallet.id(c)===Wallet.id(cards[i])&&c.name===cards[i].name&&c.theme===cards[i].theme&&!!c.favorite===!!cards[i].favorite)
+ const fields=['name','theme','favorite','notes','useCount','lastUsedAt']
+ const identical=unique.length===cards.length&&unique.every((c,i)=>
+  Wallet.id(c)===Wallet.id(cards[i])&&fields.every(field=>c[field]===cards[i][field]))
  $('#replace').hidden=!cards.length||identical
  $('#loss').hidden=$('#replace').hidden
  $('#replace').disabled=!readable
@@ -307,32 +296,3 @@ $('#importNow').onclick=()=>{
  }
  importDialog.showModal()
 }
-async function offlineStatus(){
- const status=$('#offline')
- if(!('serviceWorker' in navigator)||!('caches' in window)){
-  status.textContent='Modalità offline non disponibile in questo browser.'
-  return
- }
- const channel=new MessageChannel()
- const timer=setTimeout(()=>{
-  status.textContent='Tasca potrebbe richiedere una connessione. Riaprila mentre sei online.'
- },15000)
- try{
-  const workers=navigator.serviceWorker
-  try{
-   await workers.register('./sw.js',{updateViaCache:'none'})
-  }catch(error){
-   // A previous installation can still be usable without network access.
-   if(!workers.controller)throw error
-  }
-  const reg=await workers.ready
-  const ready=await new Promise(resolve=>{
-   channel.port1.onmessage=event=>resolve(event.data)
-   reg.active.postMessage('check-offline',[channel.port2])
-  })
-  if(!ready)throw Error('Cache incompleta.')
-  status.textContent='Puoi usare Tasca senza connessione in questo browser.'
- }catch(e){status.textContent='Preparazione offline non riuscita. Controlla la connessione e riapri Tasca.'}
- finally{clearTimeout(timer);channel.port1.close()}
-}
-offlineStatus()

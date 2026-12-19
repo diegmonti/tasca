@@ -1,0 +1,10 @@
+#appUpdates,#updateBanner{background:#f2efff;border-radius:16px;margin:12px 0 20px;padding:14px}
+#appUpdates small{font-size:14px;color:#554b70;line-height:1.4;margin-top:6px}
+#appUpdates small:empty{display:none}
+#checkUpdate{background:white;color:#502ac2;width:100%;margin-top:12px;padding:8px}
+#checkUpdate:disabled{opacity:.65;cursor:default}
+#appUpdates details{margin-top:4px}
+#appUpdates summary{padding-bottom:4px}
+#updateBanner{background:white;border:1px solid #dcd4fa;box-shadow:0 6px 16px #28165e0a}
+#updateBanner .row{justify-content:flex-end;margin-top:8px}
+#deferUpdate{color:#502ac2}

@@ -1,5 +1,7 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict')
 const {createHash}=require('node:crypto')
+const {version}=require('../package.json')
+assert(fs.readFileSync('docs/index.html','utf8').includes('id="appVersion">'+version+'</span>'),'Verifica la versione mostrata in Tasca')
 const generate=require('../scripts/offline.cjs')
 const source=fs.readFileSync('docs/sw.js','utf8')
 assert.equal(source,generate(),'Aggiorna il manifest con node scripts/offline.cjs')
@@ -65,6 +67,9 @@ async function run(path){
  assert(stores.has(prefix+'old'))
  corrupt=false
  await lifecycle('install')
+ assert(!activated)
+ assert(stores.has(prefix+'old'))
+ await lifecycle('message',{data:'activate-update'})
  assert(activated)
  await lifecycle('activate')
  assert.equal(await legacy.match(root),undefined)
