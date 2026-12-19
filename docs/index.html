@@ -76,15 +76,15 @@
 <small role="status" id="appearanceStatus"></small>
 </section>
 <section id="appUpdates" aria-label="Versione e aggiornamenti">
-<strong>Tasca · Versione <span id="appVersion">1.4.0</span></strong>
+<strong>Tasca · Versione <span id="appVersion">1.4.1</span></strong>
 <small id="offlineInfo">Preparazione per l’uso senza rete…</small>
 <small id="updateStatus" role="status"></small>
 <small id="lastChecked"></small>
 <button id="checkUpdate" disabled>Verifica aggiornamenti</button>
 <details><summary>Novità di Tasca</summary>
+<p><b>1.4.1</b> · Ora puoi scegliere tra 16 categorie. Spesa usa l’icona del cestino. Abbiamo corretto lo spazio sotto Categoria e lo scorrimento delle finestre su schermi touch.</p>
 <p><b>1.4.0</b> · Personalizza colori, icone e sfondi con l’anteprima dal vivo. In Aspetto puoi scegliere il tema e visualizzare le carte in elenco, in griglia o in modalità compatta.</p>
 <p><b>1.3.0</b> · Ora puoi verificare gli aggiornamenti, gestire i backup e trovare le carte con filtri, note e nuovi ordinamenti.</p>
-<p><b>Versione precedente</b> · Ricerca, preferite e schermo acceso alla cassa sui dispositivi compatibili.</p>
 </details>
 </section>
 <h3>Aggiungere una carta</h3>
@@ -99,11 +99,11 @@
 <dialog id="editor"><div class="row"><h2 id="title"></h2><button data-icon="close" aria-label="Chiudi" onclick="this.closest('dialog').close()"></button></div>
 <small id="captureHint"></small><div class="capture"><button id="live" data-icon="camera">Scansiona</button><button id="gallery" data-icon="photo">Scegli foto</button></div>
 <input type="file" id="photo" hidden accept="image/*"><small role="status" id="scanned"></small>
-<form autocomplete="off"><label>Nome della carta<input required id="label" maxlength="36" placeholder="Es. Supermercato"></label><label>Formato del codice<select id="format"><option value="CODE128">Code 128</option><option value="EAN13">EAN-13</option><option value="EAN8">EAN-8</option><option value="UPC">UPC-A</option><option value="CODE39">Code 39</option><option>ITF</option><option value="CODE93">Code 93</option><option value="CODABAR">Codabar</option><optgroup label="Bidimensionali"><option value="QR">QR Code</option><option value="DATAMATRIX">Data Matrix</option><option value="PDF417">PDF417</option><option value="AZTEC">Aztec</option></optgroup></select></label><label id="encodingRow" hidden>Codifica<select id="encoding"><option value="text">Testo UTF-8</option><option value="hex">Dati binari (esadecimale)</option></select></label><label><span id="codeLabel">Codice della carta</span><textarea aria-describedby="codehelp" rows="2" id="code" required maxlength="9000" autocapitalize="off" spellcheck="false"></textarea></label><small id="codehelp"></small><label>Categoria<select id="theme"><option>Spesa</option><option>Libreria</option><option>Caffè</option><option>Altro</option></select></label>
+<form autocomplete="off"><label>Nome della carta<input required id="label" maxlength="36" placeholder="Es. Supermercato"></label><label>Formato del codice<select id="format"><option value="CODE128">Code 128</option><option value="EAN13">EAN-13</option><option value="EAN8">EAN-8</option><option value="UPC">UPC-A</option><option value="CODE39">Code 39</option><option>ITF</option><option value="CODE93">Code 93</option><option value="CODABAR">Codabar</option><optgroup label="Bidimensionali"><option value="QR">QR Code</option><option value="DATAMATRIX">Data Matrix</option><option value="PDF417">PDF417</option><option value="AZTEC">Aztec</option></optgroup></select></label><label id="encodingRow" hidden>Codifica<select id="encoding"><option value="text">Testo UTF-8</option><option value="hex">Dati binari (esadecimale)</option></select></label><label><span id="codeLabel">Codice della carta</span><textarea aria-describedby="codehelp" rows="2" id="code" required maxlength="9000" autocapitalize="off" spellcheck="false"></textarea></label><small id="codehelp"></small><label>Categoria<select id="theme"></select></label>
 <section id="stylePanel" aria-label="Aspetto della carta">
-<div class="card-banner" id="stylePreview" aria-label="Anteprima della carta" role="group">
+<div class="preview-wrap"><div class="card-banner" id="stylePreview" aria-label="Anteprima della carta" role="group">
 <div class="card-art" aria-hidden="true"></div><div class="card-name"></div><div class="card-tag"></div>
-</div>
+</div></div>
 <details id="customize">
 <summary>Personalizza aspetto</summary>
 <fieldset>

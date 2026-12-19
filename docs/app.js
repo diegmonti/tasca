@@ -7,7 +7,6 @@ expand:'M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6',link:'M9 15l6-6M10 7l3-3a5 5 0 0 1 
 check:'M4 12l5 5L20 6'}
 const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
 document.querySelectorAll('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon)))
-const fruit='<svg viewBox="0 0 170 130" fill="none"><circle cx="102" cy="74" r="85" fill="#ffffff0e"/><g transform="rotate(15 97 77)"><circle cx="97" cy="84" r="51" fill="#ff9562"/><circle cx="97" cy="84" r="45" fill="#fff1bc"/>'+Array.from({length:8},(_,i)=>'<path transform="rotate('+45*i+' 97 84)" d="M95 77L80 49Q97 40 112 49L99 77Q97 81 95 77" fill="#ff8847"/>').join('')+'<path d="M95 33Q59 42 48 10Q78-2 95 33" fill="#b9f385"/><path d="M95 33Q98 2 128 2Q127 30 95 33" fill="#73e4ae"/></g><path fill="#fff4b6" d="M27 45q0 12 11 12-11 0-11 12 0-12-11-12 11 0 11-12M148 12q0 9 9 9-9 0-9 9 0-9-9-9 9 0 9-9"/></svg>'
 const demos=[['Fresco Market','4006381333931','EAN13'],['Libreria Luna','0012345678','CODE128'],['Caffè Roma','96385074','EAN8']].map(([name,code,format],theme)=>({name,code,format,theme,demo:true}))
 const editor=$('#editor'),fmt=$('#format'),big=$('#big')
 let cards=[],current,editing,timer,readable=true
@@ -86,9 +85,7 @@ function paintStyle(host,card){
 function paintBanner(host,card,prefix=''){
  paintStyle(host,card)
  const art=host.querySelector('.card-art')
- const useFruit=card.theme===0&&!card.icon
- art.classList.toggle('fruit',useFruit)
- art.innerHTML=useFruit?fruit:Design.svg(Design.icon(card))
+ art.innerHTML=Design.svg(Design.icon(card))
  host.querySelector('.card-name').textContent=card.name||'Nome della carta'
  const format=Array.from(fmt.options).find(option=>option.value===card.format)
  host.querySelector('.card-tag').textContent=prefix+(format?.text||card.format||'')
@@ -164,7 +161,7 @@ async function start(){
  if(c.format==='QRCODE')c.format='QR'
  if(c.format==='UPCA')c.format='UPC'
  if(p.has('encoding'))c.encoding=p.get('encoding')
- if(![0,1,2,3].includes(c.theme))c.theme=0
+ if(!Design.validTheme(c.theme))c.theme=0
  try{barcode(c);await verifyCards([c]);if(ticket===revision)render(c);return}catch(e){clearLink();render(orderedCards()[0]||demos[0]);notify(e.message);return}
  }
  render(orderedCards()[0]||demos[0])
@@ -202,7 +199,7 @@ function edit(c){
  $('#captureHint').textContent=c?'Per cambiare il codice, scansionalo di nuovo o scegli una foto.':'Scansiona la carta, scegli una foto o compila i campi a mano.'
  $('form .primary').textContent=editing?'Salva modifiche':'Salva carta'
  $('#remove').hidden=!editing
- $('#scanned').textContent='';$('#encoding').value=c?.encoding||'text';$('#error').textContent='';$('#label').value=c?.name||'';$('#code').value=c?.code||'';fmt.value=c?.format||'CODE128';$('#theme').selectedIndex=c?.theme||0;fmt.onchange();editor.showModal()
+ $('#scanned').textContent='';$('#encoding').value=c?.encoding||'text';$('#error').textContent='';$('#label').value=c?.name||'';$('#code').value=c?.code||'';fmt.value=c?.format||'CODE128';$('#theme').value=String(c?.theme??0);fmt.onchange();editor.showModal()
  Customize.edit(c)
 }
 fmt.onchange=()=>{
@@ -226,7 +223,7 @@ function save(next,c){
 }
 $('form').onsubmit=async e=>{
  e.preventDefault()
- const c={name:$('#label').value.trim(),code:$('#code').value,format:fmt.value,theme:$('#theme').selectedIndex}
+ const c={name:$('#label').value.trim(),code:$('#code').value,format:fmt.value,theme:Number($('#theme').value)}
  Organize.apply(c,editing)
  Customize.apply(c)
  if(c.color)c.color=c.color.toUpperCase()

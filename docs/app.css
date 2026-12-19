@@ -17,7 +17,6 @@ article{margin:20px 0 26px;background:white;border-radius:25px;box-shadow:0 9px 
 .card-banner{position:relative;isolation:isolate;overflow:hidden;padding:23px;color:var(--ink);background:var(--tone);min-height:124px;display:flex;flex-direction:column;justify-content:center;align-items:start}
 .card-art{position:absolute;right:0;top:0;width:36%;height:100%;z-index:-1;display:grid;place-items:center}
 .card-art svg{width:62%;height:72%;transform:rotate(10deg);opacity:.84}
-.card-art.fruit svg{width:100%;height:100%;transform:none;opacity:1}
 .card-banner[data-pattern]::before{content:'';position:absolute;inset:0 0 0 52%;z-index:-2;color:var(--ink);mask-image:linear-gradient(to right,transparent,#000 42%);opacity:.2}
 .card-banner[data-pattern=dots]::before{background:radial-gradient(circle,currentColor 1.65px,transparent 1.9px) 0 0/14px 14px}
 .card-banner[data-pattern=waves]::before{background:repeating-radial-gradient(circle at 100% 125%,transparent 0 10px,currentColor 11px 13px,transparent 14px 18px)}
@@ -41,7 +40,8 @@ h2{font-size:18px;letter-spacing:-.4px;margin:0 0 14px}
 .tile i svg{width:26px;height:26px}
 small{display:block;color:#716b80;font-weight:450;margin-top:3px;font-size:13px}
 .tile>svg{color:#6841da}
-dialog{border:none;border-radius:23px;padding:24px;width:min(92vw,420px);color:inherit}
+html:has(dialog[open]),body:has(dialog[open]){overflow:hidden;overscroll-behavior:none}
+dialog{overscroll-behavior:contain;border:none;border-radius:23px;padding:24px;width:min(92vw,420px);color:inherit}
 dialog::backdrop{background:#16112b77}
 dialog h2{margin:0;font-size:22px}
 dialog p{line-height:1.55}
@@ -83,7 +83,7 @@ header{gap:4px}
 @media(max-width:360px){#portfolio{padding:0 7px}
 .brand{font-size:21px}}
 
-#editor{max-height:94dvh;overflow:auto;padding:20px}
+#editor{--editor-padding:20px;max-height:94dvh;overflow:auto;padding:var(--editor-padding)}
 .capture{display:flex;gap:8px;margin:12px 0}
 .capture button{flex:1;background:#eee9ff;color:#502ac2;padding:8px 6px;gap:5px;font-size:14px}
 .capture button:active{background:#ddd2ff}

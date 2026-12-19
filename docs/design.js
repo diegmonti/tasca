@@ -154,15 +154,35 @@ SOFTWARE.
   ['badge-percent','Sconto','<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" /><path d="m15 9-6 6" /><path d="M9 9h.01" /><path d="M15 15h.01" />'],
  ])
 
- const defaults=['shopping-basket','book-open','coffee','credit-card']
- const theme=c=>Number.isInteger(c.theme)&&c.theme>=0&&c.theme<defaults.length?c.theme:3
+ // IDs are stored in cards, backups and URLs. Display order may change independently.
+ const categories=[
+  {id:0,name:'Spesa',icon:'shopping-basket'},
+  {id:4,name:'Abbigliamento',icon:'shirt'},
+  {id:5,name:'Animali',icon:'paw-print'},
+  {id:6,name:'Auto e carburanti',icon:'fuel'},
+  {id:7,name:'Bellezza e cura',icon:'scissors'},
+  {id:2,name:'Caffè',icon:'coffee'},
+  {id:8,name:'Casa e fai da te',icon:'house'},
+  {id:9,name:'Elettronica',icon:'smartphone'},
+  {id:10,name:'Farmacia e salute',icon:'heart-pulse'},
+  {id:1,name:'Libreria',icon:'book-open'},
+  {id:11,name:'Ristorazione',icon:'utensils'},
+  {id:12,name:'Shopping',icon:'shopping-bag'},
+  {id:13,name:'Sport',icon:'dumbbell'},
+  {id:14,name:'Tempo libero',icon:'ticket'},
+  {id:15,name:'Viaggi e trasporti',icon:'plane'},
+  {id:3,name:'Altro',icon:'credit-card'}
+ ]
+ const byId=new Map(categories.map(item=>[item.id,item]))
+ const validTheme=id=>byId.has(id)
+ const theme=c=>validTheme(c.theme)?c.theme:3
  const color=c=>validColor(c.color)?c.color:palette[theme(c)].color
  const validIcon=id=>artwork.has(id)
- const icon=c=>validIcon(c.icon)?c.icon:defaults[theme(c)]
+ const icon=c=>validIcon(c.icon)?c.icon:byId.get(theme(c)).icon
  function svg(id){
   const body=artwork.get(id)||artwork.get('credit-card')
   return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+body+'</svg>'
  }
- return {palette,icons,validColor,validIcon,color,icon,ink,svg}
+ return {palette,icons,categories,validTheme,validColor,validIcon,color,icon,ink,svg}
 })()
 if(typeof module!=='undefined')module.exports=Design

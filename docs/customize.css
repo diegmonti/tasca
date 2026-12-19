@@ -15,11 +15,12 @@
 #stylePreview .card-name { font-size: 21px; line-height: 1.15 }
 #stylePreview .card-tag { margin-top: 6px }
 @media (min-height: 520px) {
-  #stylePreview {
+  #stylePanel .preview-wrap {
     position: sticky;
-    top: 0;
+    top: calc(-1 * var(--editor-padding));
+    padding: 8px 0;
     z-index: 1;
-    box-shadow: 0 0 0 1px #8080803d, 0 -12px 0 12px var(--surface, white);
+    background: var(--surface, white);
   }
   #stylePreview .card-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden }
   #customize input, #customize summary, #customize button { scroll-margin-top: 125px }

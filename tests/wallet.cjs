@@ -5,6 +5,11 @@ global.barcode=({code,format})=>window.JsBarcode({},code,{format})
 const w=require('../docs/wallet.js')
 async function test(){
  const cards=[{name:'Caffè',format:'CODE128',code:'00123456',theme:2},{name:'Mercato',format:'EAN13',code:'4006381333931',theme:0}]
+ const categories=require('../docs/design.js').categories
+ const all=categories.map(({id},i)=>({...cards[0],theme:id,code:String(i)}))
+ assert.deepEqual(w.parse(w.backup(all)),all)
+ assert.deepEqual(await w.decode(await w.encode(all)),all)
+ for(const theme of [-1,16,2.5,'1'])assert.throws(()=>w.normalize({...cards[0],theme}))
  const starred=[{...cards[0],favorite:true},cards[1]]
  assert.deepEqual(w.parse(w.backup(starred)),starred)
  assert.deepEqual(w.merge([],starred),starred)

@@ -81,7 +81,7 @@ const Customize=(()=>{
 
  function refresh(){
   if(!initialized)return
-  const card={name:get('label').value.trim()||'Nome della carta',theme:get('theme').selectedIndex,format:get('format').value}
+  const card={name:get('label').value.trim()||'Nome della carta',theme:Number(get('theme').value),format:get('format').value}
   apply(card)
   paintBanner(get('stylePreview'),card)
   get('customColor').value=Design.color(card)

@@ -12,8 +12,10 @@ const Organize=(()=>{
   ['recent',(a,b)=>(b.lastUsedAt||0)-(a.lastUsedAt||0)],
   ['frequent',(a,b)=>(b.useCount||0)-(a.useCount||0)]
  ])
- for(const option of document.querySelectorAll('#theme option')){
-  category.add(new Option(option.text,String(option.index)))
+ const editorCategory=document.querySelector('#theme')
+ for(const {id,name} of Design.categories){
+  editorCategory.add(new Option(name,String(id)))
+  category.add(new Option(name,String(id)))
  }
  try{
   const saved=localStorage.getItem('tasca.order')

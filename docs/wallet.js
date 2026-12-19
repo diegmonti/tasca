@@ -7,7 +7,7 @@ const Wallet = (() => {
  function normalize(c) {
   if(!c||typeof c.name!=='string'||!c.name.trim()||c.name.length>36||typeof c.format!=='string'||typeof c.code!=='string')invalid()
   const theme=c.theme??3
-  if(![0,1,2,3].includes(theme))invalid()
+  if(!design.validTheme(theme))invalid()
   const card={name:c.name.trim(),code:c.code,format:c.format,theme}
   if(c.color!==undefined){
    if(!design.validColor(c.color))invalid()

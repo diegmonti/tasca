@@ -8,11 +8,11 @@ Il dominio configurato per [Tasca](https://tasca.frugo.org/) è `tasca.frugo.org
 
 Apri il pulsante informazioni per consultare versione, novità e stato offline. Tasca verifica gli aggiornamenti all’apertura, quando torna la connessione e al ritorno in primo piano se sono passati almeno 30 minuti. Puoi anche scegliere **Verifica aggiornamenti**. Quando la nuova versione è pronta, scegli **Aggiorna** oppure **Più tardi**. Le altre schede mantengono le modifiche in corso.
 
-Per il primo passaggio dalla versione priva di avviso, apri Tasca online, attendi il download, chiudi tutte le schede e le finestre di Tasca e riapri l’app. Controlla che la versione indicata sia 1.4.0.
+Per il primo passaggio dalla versione priva di avviso, apri Tasca online, attendi il download, chiudi tutte le schede e le finestre di Tasca e riapri l’app. Controlla che la versione indicata sia 1.4.1.
 
 ## Personalizzazione
 
-- In **Aggiungi** o **Modifica carta**, scegli la categoria e apri **Personalizza aspetto**. L’anteprima mostra il risultato prima del salvataggio.
+- In **Aggiungi** o **Modifica carta**, scegli la categoria e apri **Personalizza aspetto**. L’anteprima mostra il risultato prima del salvataggio. Le 16 categorie sono disponibili anche nel filtro della lista. Spesa usa il cestino sia sulla carta sia in elenco.
 - Puoi combinare 16 colori predefiniti o un colore personalizzato, 54 icone e tre sfondi (unito, puntini, onde). Il testo passa automaticamente al bianco o al nero in base al contrasto.
 - Colore e icona seguono la categoria finché li lasci su **Dalla categoria**. Puoi cambiare entrambi o solo uno e ripristinare le impostazioni della categoria in qualunque momento.
 - Tocca il pulsante informazioni e apri **Aspetto**. Puoi seguire il tema di sistema oppure scegliere chiaro o scuro, e passare tra elenco, griglia e vista compatta. Queste preferenze restano nel browser. I codici mantengono lo sfondo bianco anche a schermo intero.
@@ -37,7 +37,7 @@ Tasca è un sito statico in italiano. Generazione, scansione, importazione ed es
 
 Le carte sono salvate nel localStorage dell’origine corrente. I siti sullo stesso dominio, anche se pubblicati in cartelle diverse, condividono l’origine. Per isolare Tasca da altri progetti Pages puoi usare un dominio dedicato. Evita di salvare dati sensibili. Cancellare i dati del sito può eliminare le carte.
 
-Al primo avvio, Tasca migra i dati da `tasca.v1` a `tasca.v2`, assegna un identificatore stabile a ogni carta e rimuove la vecchia copia solo dopo aver salvato quella nuova. I backup JSON versione 2 conservano colore, icona, sfondo, note, preferite e statistiche di utilizzo. Le carte senza personalizzazioni continuano a usare lo stile della categoria. Il limite è 1.000 carte e 640 KiB. Puoi importare anche backup versione 1 e i precedenti elenchi JSON. I link escludono le personalizzazioni grafiche, gli identificatori, le preferite, le note e le statistiche.
+Al primo avvio, Tasca migra i dati da `tasca.v1` a `tasca.v2`, assegna un identificatore stabile a ogni carta e rimuove la vecchia copia solo dopo aver salvato quella nuova. I backup JSON versione 2 conservano colore, icona, sfondo, note, preferite e statistiche di utilizzo. Le carte senza personalizzazioni continuano a usare lo stile della categoria. Il limite è 1.000 carte e 640 KiB. Puoi importare anche backup versione 1 e i precedenti elenchi JSON. Prima di trasferire carte con le nuove categorie, aggiorna anche il dispositivo di destinazione alla versione 1.4.1 o successiva. I link escludono le personalizzazioni grafiche, gli identificatori, le preferite, le note e le statistiche.
 
 In **Backup e link** puoi scaricare tutte le carte oppure selezionarne alcune e, sui browser compatibili, condividere il file tramite il menu di sistema. La data indica l’avvio di un’esportazione completa. Verifica che il file sia stato salvato. Il promemoria considera le modifiche alle carte, incluse personalizzazioni grafiche, note e preferite, e ignora le sole variazioni di utilizzo. In **Spazio e conservazione dei dati** puoi consultare la dimensione delle carte e richiedere l’archiviazione persistente al browser.
 
