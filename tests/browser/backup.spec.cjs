@@ -9,7 +9,7 @@ async function add(page,name,code){
  await expect(page.locator('#name')).toHaveText(name)
 }
 
-test('solo un backup completo aggiorna il promemoria e la data',async({page})=>{
+test('Only full backups update the reminder and date',async({page})=>{
  await page.goto('/')
  const reminder=page.locator('#backupReminder')
  await expect(reminder).toBeHidden()
@@ -46,7 +46,7 @@ test('solo un backup completo aggiorna il promemoria e la data',async({page})=>{
  await expect(page.locator('#backupChanges')).toContainText('modifiche')
 })
 
-test('condivisione nativa annullata e riuscita, persistenza su richiesta',async({page})=>{
+test('Handle canceled and successful sharing and request persistent storage',async({page})=>{
  await page.addInitScript(()=>{
   Object.defineProperties(navigator,{
    canShare:{value:data=>data.files[0].type==='application/json'},

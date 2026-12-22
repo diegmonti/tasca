@@ -19,7 +19,7 @@ function beginScan(message,title){
  return ++session
 }
 function pixels(source,w,h,max){
- if(!w||!h)throw Error('Immagine vuota.')
+ if(!w||!h)throw Error(t('Empty image.'))
  const ratio=Math.min(1,max/Math.max(w,h))
  surface.width=Math.round(w*ratio);surface.height=Math.round(h*ratio)
  ctx.drawImage(source,0,0,surface.width,surface.height)
@@ -36,7 +36,7 @@ async function linearImage(c){
 async function acceptResult(r,id){
  if(id!==session)return
  $('#choices').replaceChildren()
- scanStatus.textContent='Verifica del codice…'
+ scanStatus.textContent=t('Checking code…')
  try{
   const c=Symbols.fromResult(r)
   barcode(c)
@@ -45,7 +45,7 @@ async function acceptResult(r,id){
   fmt.value=c.format;$('#encoding').value=c.encoding||'text';fmt.onchange();Customize.refresh()
   $('#code').value=c.code
   $('#error').textContent=''
-  $('#scanned').textContent='Codice letto ('+fmt.selectedOptions[0].text+'). '+($('#label').value.trim()?'Controlla i dati prima di salvare.':'Dai un nome alla carta e salvala.')
+  $('#scanned').textContent=t('Code scanned ({format}). ',{format:fmt.selectedOptions[0].text})+($('#label').value.trim()?t('Check the details before saving.'):t('Name the card and save it.'))
   cancelScan()
   if(!$('#label').value)$('#label').focus()
  }catch(e){if(id===session)scanStatus.textContent=e.message}
@@ -53,17 +53,17 @@ async function acceptResult(r,id){
 function results(found,id){
  stopStream()
  if(found.length===1)return acceptResult(found[0],id)
- scanStatus.textContent=found.length?'Ho trovato più codici. Scegli quello della carta.':'Nessun codice riconosciuto. Scegli una foto nitida che mostri tutto il codice e un po’ di spazio intorno.'
+ scanStatus.textContent=found.length?t('Multiple codes found. Choose the code on the card.'):t('No code recognized. Choose a clear photo showing the whole code with some space around it.')
  for(const result of found){
   const button=document.createElement('button')
   const key=Object.keys(Symbols.formats).find(k=>Symbols.formats[k]===result.format)
-  button.textContent=(Array.from(fmt.options).find(o=>o.value===key)?.text||result.format)+' · '+(result.contentType==='Text'?result.text.slice(0,32):result.bytes.length+' byte')
+  button.textContent=(Array.from(fmt.options).find(o=>o.value===key)?.text||result.format)+' · '+(result.contentType==='Text'?result.text.slice(0,32):byteCount(result.bytes.length))
   button.onclick=()=>acceptResult(result,id)
   $('#choices').append(button)
  }
 }
 $('#live').onclick=async()=>{
- const id=beginScan('Per scansionare la carta, consenti a Tasca di usare la fotocamera.','Scansiona il codice')
+ const id=beginScan(t('Allow Tasca to use your camera to scan the card.'),t('Scan code'))
  try{
   if(!navigator.mediaDevices?.getUserMedia)throw Error()
   const media=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1600},height:{ideal:1200}},audio:false})
@@ -71,7 +71,7 @@ $('#live').onclick=async()=>{
   stream=media;video.hidden=false;video.style.display='block';video.srcObject=media
   await video.play()
   if(id!==session)return
-  scanStatus.textContent='Inquadra tutto il codice e tieni fermo il telefono.'
+  scanStatus.textContent=t('Keep the entire code in view and hold your phone steady.')
   async function loop(){
    if(id!==session)return
    try{
@@ -81,13 +81,13 @@ $('#live').onclick=async()=>{
      if(found.length)return results(found,id)
     }
     frame=setTimeout(loop,240)
-   }catch{if(id===session){stopStream();scanStatus.textContent='Scansione non disponibile. Riprova o scegli una foto.'}}
+   }catch{if(id===session){stopStream();scanStatus.textContent=t('Scanning unavailable. Try again or choose a photo.')}}
   }
   loop()
  }catch(e){
   if(id!==session)return
   stopStream()
-  scanStatus.textContent=e.name==='NotAllowedError'?'Per scansionare la carta, abilita la fotocamera nelle impostazioni del browser o scegli una foto.':'Fotocamera non disponibile. Scegli una foto o chiudi per inserire il codice a mano.'
+  scanStatus.textContent=e.name==='NotAllowedError'?t('Enable camera access in browser settings to scan the card or choose a photo.'):t('Camera unavailable. Choose a photo or close the scanner to enter the code manually.')
  }
 }
 $('#gallery').onclick=$('#instead').onclick=()=>{cancelScan();photo.click()}
@@ -95,7 +95,7 @@ photo.onchange=async()=>{
  const file=photo.files[0]
  if(!file)return
  photo.value=''
- const id=beginScan('Lettura della foto sul dispositivo…','Codice da foto')
+ const id=beginScan(t('Reading photo on this device…'),t('Code from photo'))
  const img=new Image()
  try{
   if(file.size>35*1024*1024||file.type==='image/svg+xml')throw Error()
@@ -104,7 +104,7 @@ photo.onchange=async()=>{
   if(id!==session)return
   const found=await Symbols.read(pixels(img,img.naturalWidth,img.naturalHeight,3000))
   if(id===session)results(found,id)
- }catch{if(id===session)scanStatus.textContent='Impossibile leggere la foto. Prova uno screenshot o un’immagine JPEG o PNG fino a 35 MB.'}
+ }catch{if(id===session)scanStatus.textContent=t('Couldn’t read the photo. Try a screenshot or a JPEG or PNG image up to 35 MB.')}
  finally{URL.revokeObjectURL(img.src)}
 }
 

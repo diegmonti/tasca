@@ -24,12 +24,12 @@ assert.equal(records.size,0)
 // A v1 tab that changes its data while a first save is pending wins.
 const original=JSON.stringify([card])
 records.set(v1,original)
-assert.throws(()=>store.save([]),/altra scheda/)
+assert.throws(()=>store.save([]),/another tab/)
 full=true
 const fallback=store.load()
 assert.equal(fallback[0].name,card.name)
 assert.deepEqual(Wallet.parse(Wallet.backup(fallback)),fallback)
-assert.throws(()=>store.save([]),/Salvataggio/)
+assert.throws(()=>store.save([]),/Save failed/)
 assert.equal(records.get(v1),original)
 assert(!records.has(v2))
 full=false
@@ -68,7 +68,7 @@ assert.deepEqual(store.load(),[])
 // Refuse stale writes and unsupported or damaged wallets, without falling back to v1.
 const newer=JSON.stringify({version:3,cards:[card]})
 records.set(v2,newer)
-assert.throws(()=>store.save([]),/altra scheda/)
+assert.throws(()=>store.save([]),/another tab/)
 for(const invalid of [newer,'{',JSON.stringify({version:2,cards:[edited,edited]})]){
  records.set(v2,invalid)
  assert.throws(()=>store.load())

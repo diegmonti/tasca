@@ -1,6 +1,6 @@
 const {test,expect}=require('@playwright/test')
 
-test('ripristina anche le sole modifiche grafiche e le conserva offline',async({page,context})=>{
+test('Restore style-only changes and retain them offline',async({page,context})=>{
  await page.goto('/#code=00042&name=Prova')
  await page.click('#saveTemp')
  await page.locator('#editor form .primary').click()

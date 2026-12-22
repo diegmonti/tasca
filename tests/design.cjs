@@ -20,7 +20,7 @@ const ids=new Set(Design.icons.map(i=>i.id))
 assert.equal(ids.size,Design.icons.length)
 assert.ok(ids.size>=50&&ids.has('shopping-cart'))
 assert.deepEqual([...new Set(Design.icons.map(i=>i.group))],
- ['Spesa','Ristorazione','Shopping','Salute','Mobilità','Casa','Tempo libero','Servizi','Generiche'])
+ ['Groceries','Dining','Shopping','Health','Transport','Home','Leisure','Services','General'])
 for(const {id,name} of Design.icons){
  assert.ok(name&&Design.validIcon(id))
  assert.equal(Design.icon({theme:0,icon:id}),id)
@@ -34,4 +34,4 @@ for(const value of ['constructor','__proto__','<script>',['coffee'],undefined]){
 const themes=[0,1,2,3]
 assert.deepEqual(themes.map(theme=>Design.icon({theme})),['shopping-basket','book-open','coffee','credit-card'])
 assert.deepEqual(themes.map(theme=>Design.color({theme})),['#6540dc','#176d61','#ae4829','#345fae'])
-console.log('Palette, contrasto, icone e temi precedenti OK')
+console.log('Palette, contrast, icons and legacy themes OK')

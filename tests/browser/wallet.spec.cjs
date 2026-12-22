@@ -8,7 +8,7 @@ async function add(page, name, code, format = 'CODE128') {
   await page.click('#editor form .primary')
 }
 
-test('salvataggio, duplicati, modifica ed eliminazione dopo il riavvio', async ({page}) => {
+test('Save, detect duplicates, edit and delete after restarting', async ({page}) => {
   await page.goto('/')
   await add(page, 'Mercato', '00123456')
   await expect(page.locator('#name')).toHaveText('Mercato')
@@ -37,7 +37,7 @@ test('salvataggio, duplicati, modifica ed eliminazione dopo il riavvio', async (
   await expect(page.locator('#download')).toBeDisabled()
 })
 
-test('una carta da link resta temporanea fino alla conferma', async ({page}) => {
+test('Keep linked cards temporary until confirmed', async ({page}) => {
   const link = '/#code=000123&format=CODE128&name=Prova'
   await page.goto(link)
   await expect(page.locator('#name')).toHaveText('Prova')
@@ -52,7 +52,7 @@ test('una carta da link resta temporanea fino alla conferma', async ({page}) => 
   await expect(page.locator('#show .digits')).toHaveText('000123')
 })
 
-test('scarica un backup e aggiunge solo le carte mancanti in un altro browser', async ({page, browser}) => {
+test('Download a backup and add only missing cards in another browser', async ({page, browser}) => {
   await page.goto('/')
   await add(page, 'Libreria', '001122')
   await add(page, 'Caffè', '003344')
@@ -81,7 +81,7 @@ test('scarica un backup e aggiunge solo le carte mancanti in un altro browser', 
   }
 })
 
-test('riapre la PWA senza rete e rigenera il QR con WebAssembly', async ({page, context}) => {
+test('Reopen offline and regenerate a QR code with WebAssembly', async ({page, context}) => {
   await page.goto('/')
   await add(page, 'Libreria', 'Tessera 00123', 'QR')
   await expect(page.locator('#show img')).toBeVisible()
@@ -96,7 +96,7 @@ test('riapre la PWA senza rete e rigenera il QR con WebAssembly', async ({page, 
   await expect(offline.locator('#show .digits')).toHaveText('Tessera 00123')
 })
 
-test('con fotocamera negata riconosce un QR da una foto', async ({page}) => {
+test('Read a QR code from a photo when camera access is denied', async ({page}) => {
   await page.addInitScript(() => {
     navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('', 'NotAllowedError') }
   })

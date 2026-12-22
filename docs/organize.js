@@ -4,7 +4,9 @@ const Organize=(()=>{
  const category=document.querySelector('#category')
  const notes=document.querySelector('#notes')
  const details=document.querySelector('#cardNotes')
- const byName=new Intl.Collator('it',{sensitivity:'base',numeric:true})
+ const collator=()=>new Intl.Collator(I18n.locale,{sensitivity:'base',numeric:true})
+ let byName=collator()
+ document.addEventListener('tascalanguagechange',()=>{byName=collator()})
  const fold=name=>name.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase()
  const comparisons=new Map([
   ['new',()=>0],
@@ -14,8 +16,11 @@ const Organize=(()=>{
  ])
  const editorCategory=document.querySelector('#theme')
  for(const {id,name} of Design.categories){
-  editorCategory.add(new Option(name,String(id)))
-  category.add(new Option(name,String(id)))
+  for(const select of [editorCategory,category]){
+   const option=new Option('',String(id))
+   I18n.bind(name,value=>{option.text=value})
+   select.add(option)
+  }
  }
  try{
   const saved=localStorage.getItem('tasca.order')
@@ -23,7 +28,7 @@ const Organize=(()=>{
  }catch{}
  search.oninput=category.onchange=()=>renderList()
  order.onchange=()=>{
-  try{localStorage.setItem('tasca.order',order.value)}catch{notify('Ordine applicato solo per questa sessione.')}
+  try{localStorage.setItem('tasca.order',order.value)}catch{notify(t('Sort order applies only to this session.'))}
   renderList()
  }
 
@@ -59,7 +64,7 @@ const Organize=(()=>{
   const next=cards.map(card=>card===current?updated:card)
   try{persist(next)}catch{
    // Leave the enlarged code available even when quota or another tab prevents a write.
-   big.addEventListener('close',()=>notify('Impossibile salvare questo utilizzo. Ricarica Tasca e controlla lo spazio disponibile.'),{once:true})
+   big.addEventListener('close',()=>notify(t('Couldn’t record this use. Reload Tasca and check available storage.')),{once:true})
    return
   }
   cards=next

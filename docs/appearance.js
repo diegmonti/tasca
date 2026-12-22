@@ -18,7 +18,7 @@
     for (const input of panel.querySelectorAll('input')) {
       if (saved?.[input.name] === input.value) input.checked = true
     }
-  } catch { /* Preferenze non disponibili, mantieni i valori iniziali. */ }
+  } catch { /* Preferences unavailable. Keep the defaults. */ }
   apply()
   system.addEventListener('change', apply)
   panel.addEventListener('change', () => {
@@ -28,7 +28,7 @@
       localStorage.setItem(key, JSON.stringify({mode: value('mode'), layout: value('layout')}))
       status.textContent = ''
     } catch {
-      status.textContent = 'Preferenze valide solo fino alla chiusura o al ricaricamento della pagina.'
+      status.textContent = t('Preferences apply only until you close or reload this page.')
     }
   })
 })()

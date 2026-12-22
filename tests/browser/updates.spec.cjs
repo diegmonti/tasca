@@ -5,7 +5,7 @@ const {readFileSync,existsSync}=require('node:fs')
 const {extname}=require('node:path')
 
 // Serve two consecutive releases from one isolated origin without changing the checkout.
-test('aggiornamento rinviabile senza perdere la modifica aperta in un’altra scheda',async({page,context})=>{
+test('Defer an update without losing an open edit in another tab',async({page,context})=>{
  const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.wasm':'application/wasm','.png':'image/png','.webmanifest':'application/manifest+json'}
  const html=readFileSync('docs/index.html','utf8')
  const next=html.replace(/id="appVersion">\d+\.\d+\.\d+</,'id="appVersion">9.9.9<')
@@ -54,7 +54,7 @@ test('aggiornamento rinviabile senza perdere la modifica aperta in un’altra sc
  }
 })
 
-test('in assenza di rete distingue la cache locale dal controllo aggiornamenti',async({page,context})=>{
+test('Distinguish local cache availability from update checks while offline',async({page,context})=>{
  await page.goto('/')
  await page.click('[data-icon="info"]')
  await expect(page.locator('#offlineInfo')).toContainText('Puoi usare')

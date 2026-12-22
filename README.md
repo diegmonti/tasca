@@ -1,76 +1,73 @@
 # Tasca
 
-Portafoglio web per carte fedeltà. Scansiona una carta, scegli una foto o digita il codice. Tocca il codice per ingrandirlo alla cassa.
+[Tasca](https://tasca.frugo.org/) is a web wallet for loyalty cards. Scan a card, choose a photo or type the code. Tap the code to enlarge it at checkout.
 
-Il dominio configurato per [Tasca](https://tasca.frugo.org/) è `tasca.frugo.org`. Se cambi dominio, esporta prima le carte dal vecchio indirizzo e importale nel nuovo.
+## Language and settings
 
-## Aggiornamenti
+Open the information button (**Help and settings**) and choose **Language**. Tasca defaults to **Browser**, which uses the first supported language in your browser’s preference list. Regional variants such as Italian (Switzerland) and English (Canada) are supported. If neither language matches, Tasca uses English.
 
-Apri il pulsante informazioni per consultare versione, novità e stato offline. Tasca verifica gli aggiornamenti all’apertura, quando torna la connessione e al ritorno in primo piano se sono passati almeno 30 minuti. Puoi anche scegliere **Verifica aggiornamenti**. Quando la nuova versione è pronta, scegli **Aggiorna** oppure **Più tardi**. Le altre schede mantengono le modifiche in corso.
+Choose **English** or **Italiano** to override the browser. The change takes effect immediately and stays in this browser, including offline. Choose **Browser** to follow your browser again. If the browser blocks storage, the choice lasts until you reload or close the page. Card names, notes and codes stay as you entered them.
 
-Per il primo passaggio dalla versione priva di avviso, apri Tasca online, attendi il download, chiudi tutte le schede e le finestre di Tasca e riapri l’app. Controlla che la versione indicata sia 1.4.1.
+Under **Appearance**, follow the system theme or choose light or dark. Switch between list, grid and compact views. The browser remembers these preferences. Codes always have a white background, including in full screen.
 
-## Personalizzazione
+## Updates
 
-- In **Aggiungi** o **Modifica carta**, scegli la categoria e apri **Personalizza aspetto**. L’anteprima mostra il risultato prima del salvataggio. Le 16 categorie sono disponibili anche nel filtro della lista. Spesa usa il cestino sia sulla carta sia in elenco.
-- Puoi combinare 16 colori predefiniti o un colore personalizzato, 54 icone e tre sfondi (unito, puntini, onde). Il testo passa automaticamente al bianco o al nero in base al contrasto.
-- Colore e icona seguono la categoria finché li lasci su **Dalla categoria**. Puoi cambiare entrambi o solo uno e ripristinare le impostazioni della categoria in qualunque momento.
-- Tocca il pulsante informazioni e apri **Aspetto**. Puoi seguire il tema di sistema oppure scegliere chiaro o scuro, e passare tra elenco, griglia e vista compatta. Queste preferenze restano nel browser. I codici mantengono lo sfondo bianco anche a schermo intero.
+The information button shows the version, release notes and offline status. Tasca checks for updates on launch, when the connection returns and when the app returns to the foreground after at least 30 minutes since the last check. You can also choose **Check for updates**. When a release is ready, choose **Update** or **Later**. Other tabs keep edits in progress.
 
-## Uso quotidiano
+If upgrading from a version without update notifications, open Tasca online, wait for the download, close all Tasca tabs and windows, then reopen the app. Check that the version reads 1.5.0.
 
-- Tocca la stella sulla carta per tenerla in cima alla lista. Il backup JSON conserva le preferite. I link condividono solo i dati delle carte.
-- Con almeno due carte puoi cercare per nome anche senza accenti, filtrare per categoria e ordinare per inserimento, nome, ultimo uso o frequenza. L’ordine resta nel browser. Le preferite vengono sempre prima.
-- L’apertura a schermo intero di una carta salvata registra un utilizzo. Le anteprime e le carte temporanee sono escluse. Puoi aggiungere note fino a 500 caratteri dalla schermata di modifica.
-- In modalità ingrandita Tasca chiede al browser di mantenere lo schermo acceso finché il codice resta visibile. Il dispositivo può rifiutare la richiesta, ad esempio in modalità risparmio energetico.
+## Customizing cards
 
-## Come funziona
+- In **Add** or **Edit card**, choose a category and open **Customize appearance** to preview your changes before saving. All 16 categories are also available in the list filter. Groceries uses a basket icon on the card and in the list.
+- Combine 16 preset colors or a custom color with 54 icons and three backgrounds (solid, dots and waves). Text automatically switches between black and white for contrast.
+- **Use category** follows the category’s color or icon. Override either or both and restore the defaults at any time.
 
-Tasca è un sito statico in italiano. Generazione, scansione, importazione ed esportazione avvengono nel browser. La cartella `docs/` contiene l’app completa, comprese le librerie e il modulo WebAssembly. Non serve una compilazione.
+## Everyday use
 
-- Formati lineari: EAN-13, EAN-8, UPC-A, Code 128, Code 39, Code 93, Codabar e ITF.
-- Formati bidimensionali: QR Code, Data Matrix, PDF417 e Aztec. Per i dati binari è disponibile l’inserimento esadecimale.
-- La fotocamera richiede il permesso del browser e HTTPS o localhost. Per l’uso offline apri il sito online, controlla lo stato in **Backup e link** e prova a riaprirlo in modalità aereo.
-- I codici dinamici possono scadere. La verifica della rilettura controlla il contenuto del codice, senza verificarne la validità presso il negozio.
+- Tap the star to pin a favorite to the top. JSON backups preserve favorites. Shared links include only basic card details.
+- With two or more cards, search by name with or without accents, filter by category and sort by newest, name, last use or frequency. The browser remembers the sort order. Favorites always come first.
+- Opening a saved card in full screen counts as a use. Previews and temporary cards are excluded. Edit a card to add up to 500 characters of notes.
+- In full screen, Tasca asks the browser to keep the screen awake while the code is visible. The device may decline, for example in power-saving mode.
 
-## Dati e backup
+## How it works
 
-Le carte sono salvate nel localStorage dell’origine corrente. I siti sullo stesso dominio, anche se pubblicati in cartelle diverse, condividono l’origine. Per isolare Tasca da altri progetti Pages puoi usare un dominio dedicato. Evita di salvare dati sensibili. Cancellare i dati del sito può eliminare le carte.
+Tasca is a static site. Code generation, scanning, import and export run in the browser. The complete app lives in `docs/`, including the libraries and WebAssembly module. No build step is required.
 
-Al primo avvio, Tasca migra i dati da `tasca.v1` a `tasca.v2`, assegna un identificatore stabile a ogni carta e rimuove la vecchia copia solo dopo aver salvato quella nuova. I backup JSON versione 2 conservano colore, icona, sfondo, note, preferite e statistiche di utilizzo. Le carte senza personalizzazioni continuano a usare lo stile della categoria. Il limite è 1.000 carte e 640 KiB. Puoi importare anche backup versione 1 e i precedenti elenchi JSON. Prima di trasferire carte con le nuove categorie, aggiorna anche il dispositivo di destinazione alla versione 1.4.1 o successiva. I link escludono le personalizzazioni grafiche, gli identificatori, le preferite, le note e le statistiche.
+- Linear formats include EAN-13, EAN-8, UPC-A, Code 128, Code 39, Code 93, Codabar and ITF.
+- Two-dimensional formats include QR Code, Data Matrix, PDF417 and Aztec. Enter binary data in hexadecimal.
+- The camera requires browser permission and HTTPS or localhost. Before using Tasca offline, open it online, check the status in **Backup and links** and try reopening in airplane mode.
+- Dynamic codes can expire. Reading a generated code back verifies its contents. Only the retailer can confirm whether it is still valid.
 
-In **Backup e link** puoi scaricare tutte le carte oppure selezionarne alcune e, sui browser compatibili, condividere il file tramite il menu di sistema. La data indica l’avvio di un’esportazione completa. Verifica che il file sia stato salvato. Il promemoria considera le modifiche alle carte, incluse personalizzazioni grafiche, note e preferite, e ignora le sole variazioni di utilizzo. In **Spazio e conservazione dei dati** puoi consultare la dimensione delle carte e richiedere l’archiviazione persistente al browser.
+## Data and backups
 
-Per trasferire le carte scegli **Backup e link → Scarica backup** sul vecchio sito, poi **Backup e link → Apri un backup** sul nuovo sito. Controlla l’anteprima e aggiungi le carte che mancano. Conserva il file in privato. Non caricare mai backup, foto o codici personali nel repository.
+Tasca stores cards in localStorage for the current origin. Sites on the same origin share storage even in different folders. Use a dedicated domain to isolate Tasca from other Pages projects. Avoid storing sensitive data. Clearing site data can erase cards.
 
-Il frammento `#code=00123456&format=CODE128&name=Prova` apre una carta temporanea. Usa `#wallet=…` generato dall’app per un intero portafoglio. I link e i backup non sono cifrati. I link possono restare nella cronologia. Evita la sintassi con `?code=` perché invia il codice al server.
+On first launch, Tasca migrates `tasca.v1` to `tasca.v2`, assigns each card a stable ID and removes the old copy only after saving the new one. Version 2 JSON backups preserve color, icon, background, notes, favorites and usage statistics. Uncustomized cards follow the category style. The limits are 1,000 cards and 640 KiB. Tasca also imports version 1 backups and older JSON lists. Update the destination device to 1.4.1 or later before transferring cards with the expanded categories. Links omit custom styles, IDs, favorites, notes and usage statistics.
+
+In **Backup and links**, download all cards or a selection. Supported browsers also offer the system share menu. The backup date records when a full export started. Check that you saved the file. The reminder tracks card changes, including styles, notes and favorites, and ignores usage alone. Open **Data storage and retention** to see how much space cards use and request persistent storage.
+
+Before leaving the configured domain `tasca.frugo.org` or switching devices, choose **Backup and links → Download backup** on the old site. On the new site, choose **Backup and links → Open a backup**. Review the preview and add missing cards. Keep the file private. Never commit personal backups, photos or codes.
+
+The fragment `#code=00123456&format=CODE128&name=Sample` opens a temporary card. For a whole wallet, use the app-generated `#wallet=…` link. Links and backups are unencrypted. Links can remain in browser history. Avoid `?code=` because it sends the code to the server.
 
 ## GitHub Pages
 
-In **Settings → Pages → Build and deployment**, seleziona **Deploy from a branch**, poi **main** e **/docs**. Salva. Apri l’indirizzo indicato da GitHub con la barra finale. Le modifiche successive a `docs/` sul ramo main vengono pubblicate automaticamente.
+In **Settings → Pages → Build and deployment**, choose **Deploy from a branch**, then **main** and **/docs**. Save and open the GitHub URL with its trailing slash. Future changes to `docs/` on main deploy automatically.
 
-Dopo aver modificato le risorse pubblicate, esegui `node scripts/offline.cjs` e includi `docs/sw.js` nello stesso commit. Lo script ricava la versione della cache dal contenuto dei file. Il test offline segnala un elenco obsoleto. Mantieni `docs/.nojekyll` e disabilita eventuali riscritture automatiche dei file sul server o sul CDN, perché il browser verifica l’integrità delle risorse prima di attivare un aggiornamento.
+After editing published assets, run `node scripts/offline.cjs` and include `docs/sw.js` in the same commit. The script derives the cache revision from file contents. The offline test flags stale manifests. Keep `docs/.nojekyll` and disable automatic file rewriting on the server or CDN because the browser checks asset integrity before activating updates.
 
-## Sviluppo
+## Development
 
-Per avviare un server locale usa `python3 -m http.server 8000 --directory docs --bind 127.0.0.1` e apri http://127.0.0.1:8000/. Per eseguire i test usa Node.js 22 o successivo dalla radice del progetto.
+Run `python3 -m http.server 8000 --directory docs --bind 127.0.0.1` and open http://127.0.0.1:8000/. From the repository root, use Node.js 22 or later and run `npm test`. See [testing instructions](tests/README.md) for individual checks and Playwright. GitHub Actions runs both suites on pushes and pull requests.
 
-```sh
-node tests/design.cjs
-node tests/wallet.cjs
-node tests/storage.cjs
-node tests/symbols.cjs
-node tests/offline.cjs
-```
+Use English source text in HTML and pass dynamic interface messages to `t()`. Add Italian translations in [docs/i18n.js](docs/i18n.js). Static text and accessibility attributes are captured before user data loads. Use `I18n.bind` for persistent generated labels and the `tascalanguagechange` event to refresh computed views. Keep stored IDs and user content independent of the language.
 
-Per i test di interfaccia in Chromium vedi [tests/README.md](tests/README.md). GitHub Actions esegue entrambe le suite a ogni push e pull request.
+The offline test simulates browser caching and a GitHub Pages project path. Test on a real device before relying on offline access.
 
-Il test offline simula la cache del browser e il percorso di un progetto GitHub Pages. Verifica anche su un dispositivo reale prima di affidarti alla modalità offline.
+## Dependencies
 
-## Dipendenze
+JsBarcode 3.12.3 and ZXing WASM 3.1.9 are bundled with their license notices in `docs/`. Lucide icons (lucide-static 0.545.0) are bundled in `docs/design.js` with their ISC and MIT notices.
 
-JsBarcode 3.12.3 e ZXing WASM 3.1.9 sono inclusi con i rispettivi avvisi di licenza in `docs/`. Le icone Lucide (lucide-static 0.545.0) sono incluse localmente in `docs/design.js` con i relativi avvisi ISC e MIT. Le licenze di terze parti si applicano ai rispettivi componenti.
+## License
 
-## Licenza
-
-Il codice originale di Tasca è distribuito con [licenza MIT](LICENSE). Le dipendenze mantengono le rispettive licenze.
+Original Tasca code is available under the [MIT license](LICENSE). Third-party components retain their respective licenses.

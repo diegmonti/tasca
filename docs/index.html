@@ -1,4 +1,4 @@
-<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon180.png"><meta name="theme-color" content="#f6f5fa"><title>Tasca · Carte fedeltà</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon180.png"><meta name="theme-color" content="#f6f5fa"><title>Tasca · Loyalty cards</title>
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="organize.css">
 <link rel="stylesheet" href="backup.css">
@@ -7,130 +7,139 @@
 <link rel="stylesheet" href="appearance.css">
 
 <main>
-<section id="updateBanner" hidden aria-label="Aggiornamento disponibile">
-<strong role="status">Una nuova versione di Tasca è pronta.</strong>
-<div class="row"><button id="deferUpdate">Più tardi</button><button class="primary" id="applyUpdate">Aggiorna</button></div>
+<section id="updateBanner" hidden aria-label="Update available">
+<strong role="status">A new version of Tasca is ready.</strong>
+<div class="row"><button id="deferUpdate">Later</button><button class="primary" id="applyUpdate">Update</button></div>
 </section>
-<header><div class="brand"><svg viewBox="0 0 40 40"><rect x="2" y="6" width="31" height="23" rx="6" transform="rotate(-17 17 18)" fill="#b9a5ff"/><rect x="5" y="12" width="34" height="24" rx="6" fill="#6139db"/><path d="M13 19v10m4-10v10m6-10v10m7-10v10" stroke="white" stroke-width="2"/><path d="M26 19v10" stroke="white"/></svg>Tasca</div><button id="portfolio">Backup e link</button><button data-icon="info" aria-label="Come usare Tasca e scegliere l’aspetto" title="Guida e aspetto" onclick="document.querySelector('#info').showModal()"></button></header>
-<div class="row"><h1>Le mie carte</h1><button class="primary" data-icon="plus" id="add">Aggiungi</button></div>
-<p id="storageAlert" role="alert" hidden></p><section hidden id="preview"><strong id="source"></strong><p id="summary"></p><button id="importNow" class="primary">Scegli come importare</button><button id="leave">Torna alle mie carte</button></section><article hidden><div id="banner" class="card-banner"><div id="art" class="card-art" aria-hidden="true"></div><div id="name" class="card-name"></div><div id="tag" class="card-tag"></div></div>
-<button id="show" aria-label="Ingrandisci codice"><svg class="bars"></svg><span class="digits"></span></button>
-<footer><button id="expand" data-icon="expand">Schermo intero</button><button id="favorite" hidden data-icon="star" aria-label="Preferita" aria-pressed="false"></button><button id="link" data-icon="link" aria-label="Copia il link di questa carta" title="Copia il link di questa carta"></button><button id="edit" data-icon="edit" aria-label="Modifica carta"></button></footer>
-<details id="cardNotes" hidden><summary>Note della carta</summary><p></p></details></article>
-<button id="saveTemp" class="primary" hidden>Aggiungi alle mie carte</button>
-<div id="empty" hidden>Aggiungi una carta per visualizzare il codice in cassa.</div>
+<header><div class="brand"><svg viewBox="0 0 40 40"><rect x="2" y="6" width="31" height="23" rx="6" transform="rotate(-17 17 18)" fill="#b9a5ff"/><rect x="5" y="12" width="34" height="24" rx="6" fill="#6139db"/><path d="M13 19v10m4-10v10m6-10v10m7-10v10" stroke="white" stroke-width="2"/><path d="M26 19v10" stroke="white"/></svg>Tasca</div><button id="portfolio">Backup and links</button><button data-icon="info" aria-label="How to use Tasca and change settings" title="Help and settings" onclick="document.querySelector('#info').showModal()"></button></header>
+<div class="row"><h1>My cards</h1><button class="primary" data-icon="plus" id="add">Add</button></div>
+<p id="storageAlert" role="alert" hidden></p><section hidden id="preview"><strong id="source"></strong><p id="summary"></p><button id="importNow" class="primary">Choose how to import</button><button id="leave">Back to my cards</button></section><article hidden><div id="banner" class="card-banner"><div id="art" class="card-art" aria-hidden="true"></div><div id="name" class="card-name"></div><div id="tag" class="card-tag"></div></div>
+<button id="show" aria-label="Enlarge code"><svg class="bars"></svg><span class="digits"></span></button>
+<footer><button id="expand" data-icon="expand">Full screen</button><button id="favorite" hidden data-icon="star" aria-label="Favorite" aria-pressed="false"></button><button id="link" data-icon="link" aria-label="Copy link to this card" title="Copy link to this card"></button><button id="edit" data-icon="edit" aria-label="Edit card"></button></footer>
+<details id="cardNotes" hidden><summary>Card notes</summary><p></p></details></article>
+<button id="saveTemp" class="primary" hidden>Add to my cards</button>
+<div id="empty" hidden>Add a card to show its code at checkout.</div>
 <h2 id="heading"></h2><div id="organize" hidden>
-<input id="search" type="search" placeholder="Cerca per nome" aria-label="Cerca per nome" autocomplete="off">
-<select id="order" aria-label="Ordina carte"><option value="new">Più nuove</option><option value="name">Nome A–Z</option><option value="recent">Ultimo uso</option><option value="frequent">Più usate</option></select>
-<select id="category" aria-label="Filtra per categoria"><option value="">Tutte le categorie</option></select>
+<input id="search" type="search" placeholder="Search by name" aria-label="Search by name" autocomplete="off">
+<select id="order" aria-label="Sort cards"><option value="new">Newest</option><option value="name">Name A–Z</option><option value="recent">Last used</option><option value="frequent">Most used</option></select>
+<select id="category" aria-label="Filter by category"><option value="">All categories</option></select>
 </div>
-<div id="list"></div><p id="noMatches" role="status" hidden>Nessuna carta trovata. Prova a cambiare nome o categoria.</p><div id="hint"></div>
+<div id="list"></div><p id="noMatches" role="status" hidden>No cards found. Try a different name or category.</p><div id="hint"></div>
 <button id="backupReminder" hidden></button></main>
-<dialog id="tools"><div class="row"><h2>Backup e link</h2><button data-icon="close" aria-label="Chiudi" onclick="this.closest('dialog').close()"></button></div>
+<dialog id="tools"><div class="row"><h2>Backup and links</h2><button data-icon="close" aria-label="Close" onclick="this.closest('dialog').close()"></button></div>
 <p id="count"></p>
 <small id="backupDate"></small>
 <small id="backupChanges" role="status"></small>
 <div id="backupSelect" hidden>
-<label><input type="checkbox" id="chooseBackup">Seleziona le carte da esportare</label>
+<label><input type="checkbox" id="chooseBackup">Select cards to export</label>
 <div id="backupChoices" hidden></div>
 </div>
-<button id="download" class="primary">Scarica backup</button>
-<button id="shareBackup" hidden>Condividi backup</button>
+<button id="download" class="primary">Download backup</button>
+<button id="shareBackup" hidden>Share backup</button>
 <small id="backupResult" role="status"></small>
-<button id="upload">Apri un backup</button><input id="file" type="file" accept=".json,application/json" hidden>
-<small>Il file JSON contiene i codici e le note in chiaro. Conservalo al sicuro e condividilo solo con chi può leggere questi dati.</small>
+<button id="upload">Open a backup</button><input id="file" type="file" accept=".json,application/json" hidden>
+<small>The JSON file contains codes and notes in plain text. Keep it safe and share it only with people you trust with this data.</small>
 <hr>
-<div id="allLinks"><button id="copyAll">Copia link di tutte le carte</button>
-<small>Chi ha il link può leggere tutti i codici. Dopo ogni modifica, copia un nuovo link per includere gli aggiornamenti.</small>
-<textarea id="fallback" hidden readonly aria-label="Link del portafoglio"></textarea></div>
+<div id="allLinks"><button id="copyAll">Copy link to all cards</button>
+<small>Anyone with the link can read all the codes. Copy a new link after each change to include updates.</small>
+<textarea id="fallback" hidden readonly aria-label="Wallet link"></textarea></div>
 <p role="alert" id="issue"></p><hr>
-<details id="backupStorage"><summary>Spazio e conservazione dei dati</summary>
+<details id="backupStorage"><summary>Data storage and retention</summary>
 <small id="cardBytes"></small>
 <small id="persistState" role="status"></small>
-<button id="persistStorage" hidden>Richiedi archiviazione persistente</button>
-<small>La persistenza riduce il rischio che il browser elimini i dati quando manca spazio. Se cancelli i dati del sito puoi comunque perdere le carte.</small>
+<button id="persistStorage" hidden>Request persistent storage</button>
+<small>Persistent storage makes the browser less likely to delete data when space runs low. Clearing site data can still erase your cards.</small>
 </details>
-<small id="offline" role="status">Preparazione per l’uso senza rete…</small>
-<details><summary>Come installare Tasca su iPhone</summary><ol><li>Se hai già salvato delle carte, scarica un backup.</li><li>In Safari tocca <b>Condividi</b> e scegli <b>Aggiungi alla schermata Home</b>.</li><li>Apri Tasca dalla Home mentre sei online. Se mancano le carte, scegli <b>Apri un backup</b>.</li></ol></details></dialog>
-<dialog id="importer"><div class="row"><h2>Importa carte</h2><button data-icon="close" aria-label="Chiudi" onclick="this.closest('dialog').close()"></button></div>
-<p id="totals"></p><button id="combine" class="primary">Aggiungi solo le nuove</button><button id="keep" class="primary" hidden>Mantieni le mie carte</button><p id="loss"></p><button id="replace" class="danger">Sostituisci le mie carte</button><p id="fail" role="alert"></p></dialog>
-<dialog id="info"><div class="row"><h2>Come usare Tasca</h2><button data-icon="close" aria-label="Chiudi" onclick="this.closest('dialog').close()"></button></div>
+<small id="offline" role="status">Preparing for offline use…</small>
+<details><summary>How to install Tasca on iPhone</summary><ol><li>If you already have saved cards, download a backup.</li><li>In Safari, tap <b>Share</b> and choose <b>Add to Home Screen</b>.</li><li>Open Tasca from the Home Screen while online. If any cards are missing, choose <b>Open a backup</b>.</li></ol></details></dialog>
+<dialog id="importer"><div class="row"><h2>Import cards</h2><button data-icon="close" aria-label="Close" onclick="this.closest('dialog').close()"></button></div>
+<p id="totals"></p><button id="combine" class="primary">Add new cards only</button><button id="keep" class="primary" hidden>Keep my cards</button><p id="loss"></p><button id="replace" class="danger">Replace my cards</button><p id="fail" role="alert"></p></dialog>
+<dialog id="info"><div class="row"><h2>How to use Tasca</h2><button data-icon="close" aria-label="Close" onclick="this.closest('dialog').close()"></button></div>
+<label for="language">Language</label>
+<select id="language">
+<option value="auto">Browser</option>
+<option value="en" lang="en">English</option>
+<option value="it" lang="it">Italiano</option>
+</select>
+<small id="languageStatus" role="status"></small>
 <section id="appearance" aria-labelledby="appearanceTitle">
-<h3 id="appearanceTitle">Aspetto</h3>
+<h3 id="appearanceTitle">Appearance</h3>
 <fieldset>
-<legend>Tema</legend>
+<legend>Theme</legend>
 <div>
-<label><input type="radio" name="mode" value="auto" checked><span>Sistema</span></label>
-<label><input type="radio" name="mode" value="light"><span>Chiaro</span></label>
-<label><input type="radio" name="mode" value="dark"><span>Scuro</span></label>
+<label><input type="radio" name="mode" value="auto" checked><span>System</span></label>
+<label><input type="radio" name="mode" value="light"><span>Light</span></label>
+<label><input type="radio" name="mode" value="dark"><span>Dark</span></label>
 </div>
 </fieldset>
 <fieldset>
-<legend>Vista delle carte</legend>
+<legend>Card view</legend>
 <div>
-<label><input type="radio" name="layout" value="list" checked><span>Elenco</span></label>
-<label><input type="radio" name="layout" value="grid"><span>Griglia</span></label>
-<label><input type="radio" name="layout" value="compact"><span>Compatta</span></label>
+<label><input type="radio" name="layout" value="list" checked><span>List</span></label>
+<label><input type="radio" name="layout" value="grid"><span>Grid</span></label>
+<label><input type="radio" name="layout" value="compact"><span>Compact</span></label>
 </div>
 </fieldset>
 <small role="status" id="appearanceStatus"></small>
 </section>
-<section id="appUpdates" aria-label="Versione e aggiornamenti">
-<strong>Tasca · Versione <span id="appVersion">1.4.1</span></strong>
-<small id="offlineInfo">Preparazione per l’uso senza rete…</small>
+<section id="appUpdates" aria-label="Version and updates">
+<strong>Tasca · Version <span id="appVersion">1.5.0</span></strong>
+<small id="offlineInfo">Preparing for offline use…</small>
 <small id="updateStatus" role="status"></small>
 <small id="lastChecked"></small>
-<button id="checkUpdate" disabled>Verifica aggiornamenti</button>
-<details><summary>Novità di Tasca</summary>
-<p><b>1.4.1</b> · Ora puoi scegliere tra 16 categorie. Spesa usa l’icona del cestino. Abbiamo corretto lo spazio sotto Categoria e lo scorrimento delle finestre su schermi touch.</p>
-<p><b>1.4.0</b> · Personalizza colori, icone e sfondi con l’anteprima dal vivo. In Aspetto puoi scegliere il tema e visualizzare le carte in elenco, in griglia o in modalità compatta.</p>
-<p><b>1.3.0</b> · Ora puoi verificare gli aggiornamenti, gestire i backup e trovare le carte con filtri, note e nuovi ordinamenti.</p>
+<button id="checkUpdate" disabled>Check for updates</button>
+<details><summary>What’s new in Tasca</summary>
+<p><b>1.5.0</b> · Tasca follows your browser language. Choose English or Italian in settings.</p>
+<p><b>1.4.1</b> · Choose from 16 categories. Groceries now uses a basket icon. We fixed the spacing below Category and scrolling in dialogs on touchscreens.</p>
+<p><b>1.4.0</b> · Customize colors, icons and backgrounds with a live preview. In Appearance, choose a theme and switch between list, grid and compact views.</p>
+<p><b>1.3.0</b> · Check for updates, manage backups and find cards with filters, notes and new sorting options.</p>
 </details>
 </section>
-<h3>Aggiungere una carta</h3>
-<p>Tocca <b>Aggiungi</b> e inquadra il codice o scegli una foto. La foto resta sul dispositivo. Puoi anche inserire il codice a mano scegliendo il formato della carta originale.</p>
-<h3>Personalizzare una carta</h3><p>Apri <b>Personalizza aspetto</b> sotto la categoria e scegli colore, sfondo e icona. L’anteprima cambia subito. Salva per confermare. Il backup include lo stile della carta, mentre i link mantengono solo l’aspetto della categoria.</p>
-<h3>Trovare una carta</h3><p>Tocca la stella sulla carta per tenerla tra le preferite in cima alla lista. Puoi cercare per nome e filtrare per categoria. Gli ordini per ultimo uso e frequenza contano le aperture a schermo intero delle carte salvate. Le preferite restano in cima.</p>
-<h3>Alla cassa</h3><p>Tocca il codice per ingrandirlo. Se il lettore fatica a leggerlo, aumenta la luminosità e ruota il telefono.</p>
-<p>Se il codice cambia a ogni utilizzo, apri l’app del negozio. Tasca conserva solo il codice che hai salvato.</p>
-<h3>Conservare le carte</h3><p>Le carte restano in questo browser. Prima di cambiare dispositivo o cancellare i dati del sito, vai in <b>Backup e link</b> e scegli <b>Scarica backup</b>.</p>
-<h3>Copiare un link</h3><p>La catena sotto il codice copia il link di una sola carta. In <b>Backup e link</b> puoi copiarle tutte. Chi ha il link può leggere i codici, anche dalla cronologia del browser.</p>
-<details><summary>Aprire una carta tramite URL</summary><p>Aggiungi all’indirizzo di Tasca il codice e il formato dopo il simbolo #.</p><code>#code=00123456&amp;format=CODE128</code></details></dialog>
-<dialog id="editor"><div class="row"><h2 id="title"></h2><button data-icon="close" aria-label="Chiudi" onclick="this.closest('dialog').close()"></button></div>
-<small id="captureHint"></small><div class="capture"><button id="live" data-icon="camera">Scansiona</button><button id="gallery" data-icon="photo">Scegli foto</button></div>
+<h3>Adding a card</h3>
+<p>Tap <b>Add</b> and point the camera at the code or choose a photo. The photo stays on your device. You can also enter the code manually using the format on the original card.</p>
+<h3>Customizing a card</h3><p>Open <b>Customize appearance</b> below the category and choose a color, background and icon. The preview updates immediately. Save to confirm. Backups include custom styles. Links use the default category style.</p>
+<h3>Finding a card</h3><p>Tap the star on a card to pin it to the top as a favorite. Search by name or filter by category. Last used and Most used count full-screen views of saved cards. Favorites stay at the top.</p>
+<h3>At checkout</h3><p>Tap the code to enlarge it. If the scanner has trouble reading it, increase screen brightness and rotate your phone.</p>
+<p>If the code changes with each use, open the store’s app. Tasca keeps only the code you saved.</p>
+<h3>Keeping your cards safe</h3><p>Cards stay in this browser. Before switching devices or clearing site data, go to <b>Backup and links</b> and choose <b>Download backup</b>.</p>
+<h3>Copying a link</h3><p>The chain icon below the code copies a link to one card. In <b>Backup and links</b> you can copy a link to all cards. Anyone with the link can read the codes, even from browser history.</p>
+<details><summary>Opening a card by URL</summary><p>Add the code and format after the # in the Tasca address.</p><code>#code=00123456&amp;format=CODE128</code></details></dialog>
+<dialog id="editor"><div class="row"><h2 id="title"></h2><button data-icon="close" aria-label="Close" onclick="this.closest('dialog').close()"></button></div>
+<small id="captureHint"></small><div class="capture"><button id="live" data-icon="camera">Scan</button><button id="gallery" data-icon="photo">Choose photo</button></div>
 <input type="file" id="photo" hidden accept="image/*"><small role="status" id="scanned"></small>
-<form autocomplete="off"><label>Nome della carta<input required id="label" maxlength="36" placeholder="Es. Supermercato"></label><label>Formato del codice<select id="format"><option value="CODE128">Code 128</option><option value="EAN13">EAN-13</option><option value="EAN8">EAN-8</option><option value="UPC">UPC-A</option><option value="CODE39">Code 39</option><option>ITF</option><option value="CODE93">Code 93</option><option value="CODABAR">Codabar</option><optgroup label="Bidimensionali"><option value="QR">QR Code</option><option value="DATAMATRIX">Data Matrix</option><option value="PDF417">PDF417</option><option value="AZTEC">Aztec</option></optgroup></select></label><label id="encodingRow" hidden>Codifica<select id="encoding"><option value="text">Testo UTF-8</option><option value="hex">Dati binari (esadecimale)</option></select></label><label><span id="codeLabel">Codice della carta</span><textarea aria-describedby="codehelp" rows="2" id="code" required maxlength="9000" autocapitalize="off" spellcheck="false"></textarea></label><small id="codehelp"></small><label>Categoria<select id="theme"></select></label>
-<section id="stylePanel" aria-label="Aspetto della carta">
-<div class="preview-wrap"><div class="card-banner" id="stylePreview" aria-label="Anteprima della carta" role="group">
+<form autocomplete="off"><label>Card name<input required id="label" maxlength="36" placeholder="e.g. Supermarket"></label><label>Code format<select id="format"><option value="CODE128">Code 128</option><option value="EAN13">EAN-13</option><option value="EAN8">EAN-8</option><option value="UPC">UPC-A</option><option value="CODE39">Code 39</option><option>ITF</option><option value="CODE93">Code 93</option><option value="CODABAR">Codabar</option><optgroup label="Two-dimensional"><option value="QR">QR Code</option><option value="DATAMATRIX">Data Matrix</option><option value="PDF417">PDF417</option><option value="AZTEC">Aztec</option></optgroup></select></label><label id="encodingRow" hidden>Encoding<select id="encoding"><option value="text">UTF-8 text</option><option value="hex">Binary data (hex)</option></select></label><label><span id="codeLabel">Card code</span><textarea aria-describedby="codehelp" rows="2" id="code" required maxlength="9000" autocapitalize="off" spellcheck="false"></textarea></label><small id="codehelp"></small><label>Category<select id="theme"></select></label>
+<section id="stylePanel" aria-label="Card appearance">
+<div class="preview-wrap"><div class="card-banner" id="stylePreview" aria-label="Card preview" role="group">
 <div class="card-art" aria-hidden="true"></div><div class="card-name"></div><div class="card-tag"></div>
 </div></div>
 <details id="customize">
-<summary>Personalizza aspetto</summary>
+<summary>Customize appearance</summary>
 <fieldset>
-<legend>Colore</legend>
+<legend>Color</legend>
 <div id="swatches" class="style-grid"></div>
-<label class="custom-color">Colore personalizzato<input type="color" id="customColor"></label>
+<label class="custom-color">Custom color<input type="color" id="customColor"></label>
 </fieldset>
 <fieldset>
-<legend>Sfondo</legend>
+<legend>Background</legend>
 <div id="patternOptions">
-<label><input name="pattern" value="" type="radio" checked><span>Unito</span></label>
-<label><input name="pattern" value="dots" type="radio"><span>Puntini</span></label>
-<label><input name="pattern" value="waves" type="radio"><span>Onde</span></label>
+<label><input name="pattern" value="" type="radio" checked><span>Solid</span></label>
+<label><input name="pattern" value="dots" type="radio"><span>Dots</span></label>
+<label><input name="pattern" value="waves" type="radio"><span>Waves</span></label>
 </div>
 </fieldset>
 <fieldset>
-<legend>Icona</legend>
+<legend>Icon</legend>
 <div id="iconOptions"></div>
 </fieldset>
-<button type="button" id="resetStyle">Ripristina aspetto di categoria</button>
+<button type="button" id="resetStyle">Reset to category defaults</button>
 </details>
 </section>
-<label>Note (facoltative)<textarea id="notes" rows="2" maxlength="500" aria-describedby="notesHelp"></textarea></label>
-<small id="notesHelp">Massimo 500 caratteri. Le note sono incluse nel backup e restano fuori dai link.</small>
-<small id="error" role="alert"></small><button class="primary">Salva carta</button><button type="button" id="remove" class="danger">Elimina carta</button></form></dialog>
-<dialog id="scanner"><div class="row"><h2 id="scanTitle">Scansiona il codice</h2><button data-icon="close" aria-label="Chiudi scansione" onclick="cancelScan()"></button></div><video id="camera" autoplay muted playsinline></video><p id="scanstatus" role="status"></p><div id="choices"></div><button id="instead">Scegli una foto</button></dialog>
-<dialog id="big"><h2></h2><svg class="bars"></svg><span class="digits"></span><button data-icon="close" onclick="this.closest('dialog').close()">Chiudi</button></dialog><div id="notice" role="status" hidden></div>
+<label>Notes (optional)<textarea id="notes" rows="2" maxlength="500" aria-describedby="notesHelp"></textarea></label>
+<small id="notesHelp">Up to 500 characters. Backups include notes. Links leave them out.</small>
+<small id="error" role="alert"></small><button class="primary">Save card</button><button type="button" id="remove" class="danger">Delete card</button></form></dialog>
+<dialog id="scanner"><div class="row"><h2 id="scanTitle">Scan code</h2><button data-icon="close" aria-label="Close scanner" onclick="cancelScan()"></button></div><video id="camera" autoplay muted playsinline></video><p id="scanstatus" role="status"></p><div id="choices"></div><button id="instead">Choose a photo</button></dialog>
+<dialog id="big"><h2></h2><svg class="bars"></svg><span class="digits"></span><button data-icon="close" onclick="this.closest('dialog').close()">Close</button></dialog><div id="notice" role="status" hidden></div>
+<script src="i18n.js"></script>
 <script src="JsBarcode.all.min.js"></script><script src="zxing.js"></script><script src="symbols.js"></script><script src="design.js"></script><script src="wallet.js"></script>
 <script src="storage.js"></script>
 <script src="organize.js"></script>

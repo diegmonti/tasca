@@ -7,12 +7,12 @@ expand:'M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6',link:'M9 15l6-6M10 7l3-3a5 5 0 0 1 
 check:'M4 12l5 5L20 6'}
 const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
 document.querySelectorAll('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon)))
-const demos=[['Fresco Market','4006381333931','EAN13'],['Libreria Luna','0012345678','CODE128'],['Caffè Roma','96385074','EAN8']].map(([name,code,format],theme)=>({name,code,format,theme,demo:true}))
+const demos=[['Fresco Market','4006381333931','EAN13'],['Luna Books','0012345678','CODE128'],['Roma Café','96385074','EAN8']].map(([name,code,format],theme)=>({get name(){return t(name)},code,format,theme,demo:true}))
 const editor=$('#editor'),fmt=$('#format'),big=$('#big')
 let cards=[],current,editing,timer,readable=true
-const quantity=n=>n===1?'1 carta':n+' carte'
-const savedCount=n=>quantity(n)+(n===1?' salvata':' salvate')
-const storageError='Tasca non riesce a leggere le carte. Controlla che il browser consenta di salvare i dati del sito e riapri la pagina.'
+const quantity=n=>n===1?t('1 card'):t('{count} cards',{count:n})
+const savedCount=n=>n===1?t('1 card saved'):t('{count} cards saved',{count:n})
+const storageError=()=>t('Tasca can’t read your cards. Allow the browser to save site data and reopen the page.')
 document.querySelectorAll('dialog').forEach(d=>{
  const title=d.querySelector('h2')
  if(!title.id)title.id=d.id+'Title'
@@ -21,17 +21,18 @@ document.querySelectorAll('dialog').forEach(d=>{
 function notify(msg){clearTimeout(timer);$('#notice').hidden=false;$('#notice').textContent=msg;timer=setTimeout(()=>$('#notice').hidden=true,4000)}
 function barcode(c,target=document.createElementNS('http://www.w3.org/2000/svg','svg')){
  if(Symbols.modern(c.format))return Symbols.validate(c)
- if(c.encoding!==undefined)throw Error('Codifica non supportata.')
+ if(c.encoding!==undefined)throw Error(t('Unsupported encoding.'))
  const {format,code}=c,n={EAN13:13,EAN8:8,UPC:12}[format]
- if(!Array.from(fmt.options).some(o=>o.value===format)||typeof code!=='string'||!/^([ -~]{1,32})$/.test(code)||!code.trim())throw Error('Controlla il formato. Usa fino a 32 caratteri senza accenti o a capo.')
- if(n&&!/^\d+$/.test(code))throw Error('Usa solo cifre, senza spazi o trattini.')
- if(n&&code.length!==n)throw Error('Hai inserito '+(code.length===1?'1 cifra':code.length+' cifre')+'. Per questo formato ne servono '+n+'.')
- if(format==='CODE39'&&!/^[A-Z0-9 .$/+%-]+$/.test(code))throw Error('Usa maiuscole, cifre o simboli Code 39 validi.')
- try{JsBarcode(target,code,{format,width:3,height:140,margin:0,marginLeft:36,marginRight:36,displayValue:false,flat:true})}catch{throw Error(n?'Le cifre non corrispondono al formato scelto. Ricontrolla il numero, inclusa l’ultima cifra.':'Controlla il formato e il codice oppure scansiona la carta.')}
+ if(!Array.from(fmt.options).some(o=>o.value===format)||typeof code!=='string'||!/^([ -~]{1,32})$/.test(code)||!code.trim())throw Error(t('Check the format. Use up to 32 characters without accents or line breaks.'))
+ if(n&&!/^\d+$/.test(code))throw Error(t('Use digits only, without spaces or hyphens.'))
+ if(n&&code.length!==n)throw Error(t('You entered {digits}. This format requires {required}.',{digits:code.length===1?t('1 digit'):t('{count} digits',{count:code.length}),required:n}))
+ if(format==='CODE39'&&!/^[A-Z0-9 .$/+%-]+$/.test(code))throw Error(t('Use uppercase letters, digits or valid Code 39 symbols.'))
+ try{JsBarcode(target,code,{format,width:3,height:140,margin:0,marginLeft:36,marginRight:36,displayValue:false,flat:true})}catch{throw Error(n?t('The digits don’t match the selected format. Check the number, including the last digit.'):t('Check the format and code or scan the card.'))}
  target.setAttribute('preserveAspectRatio','none')
 }
+const byteCount=count=>count===1?'1 byte':t('{count} bytes',{count})
 function caption(c){
- return c.encoding==='hex'?Symbols.bytes(c).length+' byte · Dati binari':c.code.length>48?'Contenuto di '+c.code.length+' caratteri':c.code
+ return c.encoding==='hex'?byteCount(Symbols.bytes(c).length)+t(' · Binary data'):c.code.length>48?t('{count} characters',{count:c.code.length}):c.code
 }
 async function display(c,selector){
  const host=$(selector),svg=host.querySelector('svg'),digits=host.querySelector('span')
@@ -42,14 +43,14 @@ async function display(c,selector){
  digits.classList.toggle('compact',!!c.encoding||c.code.length>24)
  svg.style.display=Symbols.modern(c.format)?'none':'block'
  if(!Symbols.modern(c.format)){barcode(c,svg);return}
- digits.textContent='Generazione in corso…'
+ digits.textContent=t('Generating…')
  try{
   const blob=await Symbols.generate(c)
   if(host.ticket!==ticket)return
   const img=new Image()
   img.className='symbol';img.alt=c.format;img.src=URL.createObjectURL(blob)
   digits.before(img);digits.textContent=caption(c)
- }catch(e){if(host.ticket===ticket)digits.textContent='Codice non disponibile. '+e.message}
+ }catch(e){if(host.ticket===ticket)digits.textContent=t('Code unavailable. ')+e.message}
 }
 async function verifyCards(items){
  for(const c of items)if(Symbols.modern(c.format))await Symbols.verify(c)
@@ -59,7 +60,7 @@ try{
 }catch{
  readable=false
  $('#storageAlert').hidden=false
- $('#storageAlert').textContent=storageError
+ $('#storageAlert').textContent=storageError()
 }
 let incoming=null,revision=0
 const favorite=$('#favorite')
@@ -86,42 +87,46 @@ function paintBanner(host,card,prefix=''){
  paintStyle(host,card)
  const art=host.querySelector('.card-art')
  art.innerHTML=Design.svg(Design.icon(card))
- host.querySelector('.card-name').textContent=card.name||'Nome della carta'
+ host.querySelector('.card-name').textContent=card.name||t('Card name')
  const format=Array.from(fmt.options).find(option=>option.value===card.format)
  host.querySelector('.card-tag').textContent=prefix+(format?.text||card.format||'')
 }
 
-function render(c){
+document.addEventListener('tascalanguagechange',()=>{
+ if(!readable)$('#storageAlert').textContent=storageError()
+ $('#notice').hidden=true
+ render(current,true)
+})
+function render(c,keepFilters=false){
  $('#preview').hidden=!incoming
  $('#edit').hidden=!!incoming||!!c?.demo||!!c?.temp
  $('#add').hidden=!!incoming
- $('h1').textContent=incoming?'Anteprima':c?.temp?'Carta da link':c?.demo?'Prova Tasca':'Le mie carte'
+ $('h1').textContent=incoming?t('Preview'):c?.temp?t('Linked card'):c?.demo?t('Try Tasca'):t('My cards')
  if(incoming){
-  $('#source').textContent=incoming.source
-  $('#summary').textContent=quantity(incoming.items.length)+' in anteprima. Le tue carte restano invariate finché non confermi.'
+  $('#source').textContent=incoming.source??t('Linked wallet')
+  $('#summary').textContent=t('{cards} in preview. Your cards will stay the same until you confirm.',{cards:quantity(incoming.items.length)})
  }
  current=c
  $('article').hidden=!c;$('#empty').hidden=!!c;$('#saveTemp').hidden=!c?.temp
  if(c){
   display(c,'#show')
-  paintBanner($('#banner'),c,c.demo?'Solo per prova · ':incoming?'Anteprima · ':c.temp?'Non salvata · ':'')
+  paintBanner($('#banner'),c,c.demo?t('Sample · '):incoming?t('Preview · '):c.temp?t('Unsaved · '):'')
  }
  favorite.hidden=!!incoming||!cards.includes(c)
  favorite.setAttribute('aria-pressed',String(c?.favorite===true))
- favorite.title=c?.favorite?'Rimuovi dalle preferite':'Aggiungi alle preferite'
+ favorite.title=c?.favorite?t('Remove from favorites'):t('Add to favorites')
  $('#organize').hidden=!!incoming||cards.length<2||!!c?.temp
- Organize.reset(c)
- Organize.show(c)
+ if(!keepFilters){Organize.reset(c);Organize.show(c)}
  renderList()
- $('#hint').textContent=incoming?'':c?.demo?'Tocca Aggiungi per salvare la tua prima carta. Gli esempi spariranno da soli.':''
- if(c?.temp){const b=document.createElement('button');b.textContent='Torna alle mie carte';b.onclick=()=>{clearLink();start()};$('#hint').append(b)}
+ $('#hint').textContent=incoming?'':c?.demo?t('Tap Add to save your first card. The sample cards will disappear automatically.'):''
+ if(c?.temp){const b=document.createElement('button');b.textContent=t('Back to my cards');b.onclick=()=>{clearLink();start()};$('#hint').append(b)}
  window.Backup?.refresh()
 }
 function renderList(){
  const c=current
  const list=incoming?incoming.items:cards.length?orderedCards():c?.demo?demos:[]
  $('#noMatches').hidden=!!list.length||$('#organize').hidden
- $('#heading').textContent=incoming?'Carte in anteprima':cards.length?'Carte salvate':list.length?'Carte di esempio':''
+ $('#heading').textContent=incoming?t('Cards in preview'):cards.length?t('Saved cards'):list.length?t('Sample cards'):''
  $('#list').replaceChildren()
  list.forEach(item=>{
  const b=document.createElement('button')
@@ -132,7 +137,7 @@ function renderList(){
  const sub=document.createElement('small');sub.textContent=item.encoding?caption(item):'•••• '+item.code.slice(-4);b.querySelector('span').append(sub)
  if(item.favorite===true){
   const star=document.createElement('strong')
-  star.className='star';star.setAttribute('aria-label','Preferita');star.innerHTML=icon('star')
+  star.className='star';star.setAttribute('aria-label',t('Favorite'));star.innerHTML=icon('star')
   b.append(star)
  }
  b.onclick=()=>{if(!incoming)clearLink();render(item);window.scrollTo(0,0)};$('#list').append(b)
@@ -148,16 +153,16 @@ async function start(){
  const p=new URLSearchParams(location.hash.slice(1)||location.search)
  if(p.has('wallet')){
   render(null)
-  $('#empty').textContent='Apertura del link…'
+  $('#empty').textContent=t('Opening link…')
   try{
    const items=await Wallet.decode(p.get('wallet'))
-   await verifyCards(items);if(ticket===revision)preview(items,'Portafoglio da link')
+   await verifyCards(items);if(ticket===revision)preview(items)
   }catch(e){if(ticket===revision){clearLink();render(orderedCards()[0]||demos[0]);notify(e.message)}}
-  finally{$('#empty').textContent='Aggiungi una carta per visualizzare il codice in cassa.'}
+  finally{$('#empty').textContent=t('Add a card to show its code at checkout.')}
   return
  }
  if(p.has('code')){
- const c={code:p.get('code'),format:(p.get('format')||'CODE128').toUpperCase().replace('-',''),name:p.get('name')?.trim().slice(0,36)||'Carta fedeltà',theme:Number(p.get('theme'))||0,temp:true}
+ const c={code:p.get('code'),format:(p.get('format')||'CODE128').toUpperCase().replace('-',''),get name(){return p.get('name')?.trim().slice(0,36)||t('Loyalty card')},theme:Number(p.get('theme'))||0,temp:true}
  if(c.format==='QRCODE')c.format='QR'
  if(c.format==='UPCA')c.format='UPC'
  if(p.has('encoding'))c.encoding=p.get('encoding')
@@ -190,14 +195,14 @@ big.addEventListener('close',syncWakeLock)
 document.addEventListener('visibilitychange',syncWakeLock)
 $('#link').onclick=async()=>{
  const {name,code,format,theme}=current,url=location.origin+location.pathname+'#'+new URLSearchParams({code,format,name,theme,...(current.encoding?{encoding:current.encoding}:{})})
- try{await navigator.clipboard.writeText(url);notify('Link della carta copiato. Chi lo riceve può leggere il codice.')}catch{prompt('Copia il link della carta. Chi lo riceve può leggere il codice.',url)}
+ try{await navigator.clipboard.writeText(url);notify(t('Card link copied. Anyone who receives it can read the code.'))}catch{prompt(t('Copy the card link. Anyone who receives it can read the code.'),url)}
 }
 function edit(c){
  Organize.edit(c)
  editing=cards.includes(c)?c:null
- $('#title').textContent=editing?'Modifica carta':c?.temp?'Carta da link':'Nuova carta'
- $('#captureHint').textContent=c?'Per cambiare il codice, scansionalo di nuovo o scegli una foto.':'Scansiona la carta, scegli una foto o compila i campi a mano.'
- $('form .primary').textContent=editing?'Salva modifiche':'Salva carta'
+ $('#title').textContent=editing?t('Edit card'):c?.temp?t('Linked card'):t('New card')
+ $('#captureHint').textContent=c?t('To change the code, scan it again or choose a photo.'):t('Scan the card, choose a photo or fill in the fields manually.')
+ $('form .primary').textContent=editing?t('Save changes'):t('Save card')
  $('#remove').hidden=!editing
  $('#scanned').textContent='';$('#encoding').value=c?.encoding||'text';$('#error').textContent='';$('#label').value=c?.name||'';$('#code').value=c?.code||'';fmt.value=c?.format||'CODE128';$('#theme').value=String(c?.theme??0);fmt.onchange();editor.showModal()
  Customize.edit(c)
@@ -208,9 +213,9 @@ fmt.onchange=()=>{
  if(!two)$('#encoding').value='text'
  $('#code').inputMode=['EAN8','EAN13','UPC','ITF'].includes(fmt.value)?'numeric':'text'
  const hex=$('#encoding').value==='hex'
- $('#codeLabel').textContent=hex?'Codice esadecimale':two?'Testo del codice':'Codice della carta'
- const tips={EAN13:'Inserisci le 13 cifre senza spazi.',EAN8:'Inserisci le 8 cifre senza spazi.',UPC:'Inserisci le 12 cifre senza spazi.',ITF:'Inserisci un numero pari di cifre.',CODABAR:'Includi la prima e l’ultima lettera, da A a D.',CODE39:'Usa lettere maiuscole, numeri o simboli Code 39.'}
- $('#codehelp').textContent=hex?'Lascia invariati i dati letti dalla carta. Se li inserisci a mano, usa due cifre per byte, ad esempio 00 FF.':tips[fmt.value]||(two?'Inserisci il testo esatto, inclusi eventuali spazi.':'Mantieni gli zeri iniziali. Se hai dubbi sul formato, scansiona la carta.')
+ $('#codeLabel').textContent=hex?t('Hex code'):two?t('Code text'):t('Card code')
+ const tips={EAN13:t('Enter all 13 digits without spaces.'),EAN8:t('Enter all 8 digits without spaces.'),UPC:t('Enter all 12 digits without spaces.'),ITF:t('Enter an even number of digits.'),CODABAR:t('Include the first and last letters, A through D.'),CODE39:t('Use uppercase letters, numbers or Code 39 symbols.')}
+ $('#codehelp').textContent=hex?t('Keep the scanned data unchanged. For manual entry, use two digits per byte, such as 00 FF.'):tips[fmt.value]||(two?t('Enter the exact text, including any spaces.'):t('Keep leading zeros. If you’re unsure of the format, scan the card.'))
 
 }
 $('#encoding').onchange=fmt.onchange
@@ -219,7 +224,7 @@ function save(next,c){
  try{persist(next)}catch(e){$('#error').textContent=e.message;return}
  const removed=next.length<cards.length
  cards=next;editor.close();clearLink();render(c)
- notify(removed?'Carta eliminata da questo browser.':editing?'Modifiche salvate.':'Carta salvata in questo browser.')
+ notify(removed?t('Card deleted from this browser.'):editing?t('Changes saved.'):t('Card saved in this browser.'))
 }
 $('form').onsubmit=async e=>{
  e.preventDefault()
@@ -233,12 +238,12 @@ $('form').onsubmit=async e=>{
  const submit=$('form .primary')
  if(submit.disabled)return
  submit.disabled=true
- try{const duplicate=cards.find(x=>x!==editing&&Wallet.id(x)===Wallet.id(c));if(duplicate)throw Error('Hai già salvato questo codice come «'+duplicate.name+'».');if(!c.name)throw Error('Inserisci un nome.');barcode(c);await verifyCards([c]);if(!editor.open)return;save(editing?cards.map(i=>i===editing?c:i):[c,...cards],c)}catch(err){$('#error').textContent=err.message}finally{submit.disabled=false}
+ try{const duplicate=cards.find(x=>x!==editing&&Wallet.id(x)===Wallet.id(c));if(duplicate)throw Error(t('You already saved this code as “{name}”.',{name:duplicate.name}));if(!c.name)throw Error(t('Enter a name.'));barcode(c);await verifyCards([c]);if(!editor.open)return;save(editing?cards.map(i=>i===editing?c:i):[c,...cards],c)}catch(err){$('#error').textContent=err.message}finally{submit.disabled=false}
 }
-$('#remove').onclick=()=>{if(confirm('Eliminare «'+editing.name+'» da questo browser? Questa operazione non si può annullare.')){const next=cards.filter(i=>i!==editing);save(next,next[0]||demos[0])}}
+$('#remove').onclick=()=>{if(confirm(t('Delete “{name}” from this browser? This cannot be undone.',{name:editing.name}))){const next=cards.filter(i=>i!==editing);save(next,next[0]||demos[0])}}
 
 function persist(next){
- if(!readable)throw Error(storageError)
+ if(!readable)throw Error(storageError())
  CardStore.save(next)
 }
 function preview(items,source){
@@ -252,7 +257,7 @@ $('#portfolio').onclick=()=>{
  $('#fallback').hidden=true
  $('#fallback').value=''
  $('#issue').textContent=''
- $('#count').textContent=cards.length?savedCount(cards.length)+' in questo browser.':'Non hai ancora salvato carte. Puoi aprire un backup per recuperarle.'
+ $('#count').textContent=cards.length?savedCount(cards.length)+t(' in this browser.'):t('You haven’t saved any cards yet. Open a backup to restore them.')
  $('#copyAll').disabled=$('#download').disabled=!cards.length
  toolsDialog.showModal()
  window.Backup?.refresh()
@@ -264,11 +269,11 @@ $('#copyAll').onclick=async()=>{
   try{
    await navigator.clipboard.writeText(url)
    toolsDialog.close()
-   notify('Link copiato per '+quantity(cards.length)+'.')
+   notify(t('Link copied for {cards}.',{cards:quantity(cards.length)}))
   }catch{
    const field=$('#fallback')
    field.value=url;field.hidden=false;field.focus();field.select()
-   $('#issue').textContent='Copia manualmente il link selezionato.'
+   $('#issue').textContent=t('Copy the selected link manually.')
   }
  }catch(e){$('#issue').textContent=e.message}
 }
@@ -278,7 +283,7 @@ fileInput.onchange=async()=>{
  if(!file)return
  fileInput.value=''
  try{
-  if(file.size>Wallet.limit)throw Error('Questo file supera il limite di '+Wallet.limit/1024+' KB. Scegli un backup più piccolo.')
+  if(file.size>Wallet.limit)throw Error(t('This file exceeds the limit of {limit} KB. Choose a smaller backup.',{limit:Wallet.limit/1024}))
   const items=Wallet.parse(await file.text());await verifyCards(items)
   toolsDialog.close();clearLink();preview(items,'Backup · '+file.name.slice(0,48))
  }catch(e){$('#issue').textContent=e.message}
@@ -288,9 +293,9 @@ $('#importNow').onclick=()=>{
  const added=combined.length-cards.length
  const skipped=items.length-added
  const lost=cards.filter(c=>!unique.some(x=>Wallet.id(x)===Wallet.id(c))).length
- $('#totals').textContent=added===0?'Tutti i codici in anteprima sono già tra le tue carte.':(added===1?'Puoi aggiungere 1 nuova carta.':'Puoi aggiungere '+added+' nuove carte.')+(skipped?' '+(skipped===1?'Un duplicato verrà ignorato.':skipped+' duplicati verranno ignorati.'):'')+(cards.length?' Le carte già salvate resteranno invariate.':'')
- $('#combine').textContent=added?'Aggiungi '+quantity(added):'Nessuna nuova carta'
- $('#loss').textContent=cards.length?'Se sostituisci le tue carte, resteranno solo quelle in anteprima, con i dati importati, incluse personalizzazioni, note e statistiche di utilizzo.'+(lost?' Perderai '+quantity(lost)+'.':''):''
+ $('#totals').textContent=added===0?t('All codes in the preview are already in your wallet.'):(added===1?t('You can add 1 new card.'):t('You can add {added} new cards.',{added}))+(skipped?' '+(skipped===1?t('One duplicate will be skipped.'):t('{skipped} duplicates will be skipped.',{skipped})):'')+(cards.length?t(' Your saved cards will stay the same.'):'')
+ $('#combine').textContent=added?t('Add {cards}',{cards:quantity(added)}):t('No new cards')
+ $('#loss').textContent=cards.length?t('Replacing your cards keeps only the cards in the preview, including their imported styles, notes and usage statistics.')+(lost?t(' You will lose {cards}.',{cards:quantity(lost)}):''):''
  $('#keep').hidden=!!added
  $('#keep').onclick=()=>{importDialog.close();clearLink();start()}
  $('#combine').hidden=!added;$('#combine').disabled=!added||!readable
@@ -300,17 +305,17 @@ $('#importNow').onclick=()=>{
  $('#replace').hidden=!cards.length||identical
  $('#loss').hidden=$('#replace').hidden
  $('#replace').disabled=!readable
- $('#fail').textContent=readable?'':storageError
+ $('#fail').textContent=readable?'':storageError()
  function commit(next){
   try{persist(next)}catch(e){$('#fail').textContent=e.message;return}
   const selected=next.find(c=>Wallet.id(c)===Wallet.id(current))
   cards=next
   importDialog.close();clearLink();render(selected||cards[0])
-  notify(savedCount(next.length)+' in questo browser.')
+  notify(savedCount(next.length)+t(' in this browser.'))
  }
  $('#combine').onclick=()=>commit(combined)
  $('#replace').onclick=()=>{
-  if(confirm('Sostituire tutte le carte salvate? Nel browser resteranno solo le carte in anteprima ('+unique.length+'). Questa operazione non si può annullare.'))commit(unique)
+  if(confirm(t('Replace all saved cards? This browser will keep only the cards in the preview ({count}). This cannot be undone.',{count:unique.length})))commit(unique)
  }
  importDialog.showModal()
 }

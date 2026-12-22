@@ -1,6 +1,6 @@
 const {test, expect} = require('@playwright/test')
 
-test('segue il sistema e mantiene la scelta manuale con i codici su bianco', async ({page}) => {
+test('Follow the system theme and remember overrides while keeping codes on white', async ({page}) => {
   await page.emulateMedia({colorScheme: 'dark'})
   await page.goto('/')
   const root = page.locator('html')
@@ -22,7 +22,7 @@ test('segue il sistema e mantiene la scelta manuale con i codici su bianco', asy
   await expect(root).toHaveAttribute('data-mode', 'light')
 })
 
-test('vista griglia su schermo stretto e vista compatta', async ({page}) => {
+test('Show grid and compact views on narrow screens', async ({page}) => {
   await page.setViewportSize({width: 320, height: 640})
   await page.goto('/')
   const tiles = page.locator('#list .tile')

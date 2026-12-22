@@ -3,7 +3,7 @@ window.Backup=(()=>{
  const tools=$('#tools'),reminder=$('#backupReminder'),result=$('#backupResult')
  const choose=$('#chooseBackup'),choices=$('#backupChoices'),share=$('#shareBackup')
  const storage=navigator.storage,persist=$('#persistStorage'),state=$('#persistState')
- const dateFormat=new Intl.DateTimeFormat('it-IT',{dateStyle:'short',timeStyle:'short'})
+ const formatDate=time=>new Intl.DateTimeFormat(I18n.locale,{dateStyle:'short',timeStyle:'short'}).format(time)
  let revision=0
 
  // Only changes to the wallet itself need a new backup. Viewing a code does not.
@@ -26,19 +26,19 @@ window.Backup=(()=>{
  }
  async function report(){
   const ticket=++revision,last=lastBackup()
-  $('#backupDate').textContent=last?'Ultima esportazione completa · '+dateFormat.format(last.time):
-   cards.length?'Nessun backup completo registrato.':''
-  let dirty=cards.length>0,changes=dirty?'Crea una copia per recuperare le carte.':''
+  $('#backupDate').textContent=last?t('Last full export · ')+formatDate(last.time):
+   cards.length?t('No full backup recorded.'):''
+  let dirty=cards.length>0,changes=dirty?t('Make a backup so you can restore your cards.'):''
   if(dirty&&last){
    try{
     dirty=last.hash!==await fingerprint(cards)
-    changes=dirty?'Ci sono modifiche dopo il backup.':'Carte e preferenze corrispondono al backup.'
-   }catch{changes='Impossibile verificare le modifiche.'}
+    changes=dirty?t('There have been changes since the backup.'):t('Cards and preferences match the backup.')
+   }catch{changes=t('Couldn’t check for changes.')}
   }
   if(ticket!==revision)return
   $('#backupChanges').textContent=changes
   reminder.hidden=!dirty||!$('#preview').hidden||!$('#saveTemp').hidden
-  reminder.textContent=last?'Aggiorna il backup delle carte':'Crea il primo backup delle carte'
+  reminder.textContent=last?t('Update card backup'):t('Create your first card backup')
  }
  reminder.onclick=()=>$('#portfolio').click()
  window.addEventListener('storage',e=>{if(e.key===key)report()})
@@ -49,9 +49,9 @@ window.Backup=(()=>{
  function selectionChanged(){
   const count=selected().length
   $('#download').disabled=share.disabled=!count
-  const label=choose.checked?(count===1?'1 carta':count+' carte'):'backup'
-  $('#download').textContent='Scarica '+label
-  share.textContent='Condividi '+label
+  const label=choose.checked?quantity(count):'backup'
+  $('#download').textContent=t('Download {label}',{label})
+  share.textContent=t('Share {label}',{label})
   $('#allLinks').hidden=choose.checked
   result.textContent=''
  }
@@ -78,7 +78,7 @@ window.Backup=(()=>{
   const items=selected(),complete=items.length===cards.length,date=new Date()
   if(!items.length)return
   const day=[date.getFullYear(),date.getMonth()+1,date.getDate()].map(n=>String(n).padStart(2,'0')).join('-')
-  const name='tasca-'+(complete?'':'selezione-')+day+'.json'
+  const name='tasca-'+(complete?'':t('selection-'))+day+'.json'
   try{
    const file=new File([Wallet.backup(items)],name,{type})
    if(native){
@@ -92,37 +92,37 @@ window.Backup=(()=>{
     setTimeout(()=>URL.revokeObjectURL(a.href),60000)
    }
   }catch(e){
-   if(e.name!=='AbortError')result.textContent=native?'Condivisione non disponibile. Scarica il file.':'Impossibile esportare le carte.'
+   if(e.name!=='AbortError')result.textContent=native?t('Sharing unavailable. Download the file instead.'):t('Couldn’t export cards.')
    return
   }
-  result.textContent=(native?'Condivisione avviata. ':'Download avviato. ')+
-   (complete?'Verifica di aver salvato il file.':'La selezione non aggiorna la data del backup completo.')
+  result.textContent=(native?t('Sharing started. '):t('Download started. '))+
+   (complete?t('Check that the file was saved.'):t('Exporting a selection does not update the full backup date.'))
   if(!complete)return
   try{
    const time=date.getTime(),hash=await fingerprint(items)
    if(!(lastBackup()?.time>time))localStorage.setItem(key,JSON.stringify({time,hash}))
    report()
-  }catch{result.textContent+=' Impossibile registrare la data del backup.'}
+  }catch{result.textContent+=t(' Couldn’t record the backup date.')}
  }
  $('#download').onclick=()=>exportFile(false)
  share.onclick=()=>exportFile(true)
 
  function setPersistence(granted){
-  state.textContent=granted?'Archiviazione persistente attiva.':'Archiviazione persistente non concessa dal browser.'
+  state.textContent=granted?t('Persistent storage is active.'):t('The browser didn’t grant persistent storage.')
   persist.hidden=granted||!storage?.persist
  }
  persist.onclick=async()=>{
   persist.disabled=true
   try{setPersistence(await storage.persist())}
-  catch{state.textContent='Il browser non consente di richiedere la persistenza.'}
+  catch{state.textContent=t('The browser doesn’t allow persistent storage requests.')}
   finally{persist.disabled=false}
  }
  async function storageInfo(){
   const size=new Blob([JSON.stringify(cards)]).size
-  $('#cardBytes').textContent='Dati delle carte · '+(size/1024).toLocaleString('it-IT',{maximumFractionDigits:1})+' KiB'
+  $('#cardBytes').textContent=t('Card data · ')+(size/1024).toLocaleString(I18n.locale,{maximumFractionDigits:1})+' KiB'
   try{setPersistence(await storage.persisted())}
   catch{
-   state.textContent='Stato della persistenza non disponibile.'
+   state.textContent=t('Persistent storage status unavailable.')
    persist.hidden=!storage?.persist
   }
  }

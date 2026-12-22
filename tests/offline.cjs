@@ -1,10 +1,10 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict')
 const {createHash}=require('node:crypto')
 const {version}=require('../package.json')
-assert(fs.readFileSync('docs/index.html','utf8').includes('id="appVersion">'+version+'</span>'),'Verifica la versione mostrata in Tasca')
+assert(fs.readFileSync('docs/index.html','utf8').includes('id="appVersion">'+version+'</span>'),'Check the version displayed in Tasca')
 const generate=require('../scripts/offline.cjs')
 const source=fs.readFileSync('docs/sw.js','utf8')
-assert.equal(source,generate(),'Aggiorna il manifest con node scripts/offline.cjs')
+assert.equal(source,generate(),'Update the manifest with node scripts/offline.cjs')
 
 async function run(path){
  const root='https://test.invalid'+path,handlers={},stores=new Map()

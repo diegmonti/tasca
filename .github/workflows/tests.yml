@@ -1,4 +1,4 @@
-name: Test di Tasca
+name: Tasca tests
 
 on: [push, pull_request]
 

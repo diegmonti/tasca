@@ -1,9 +1,10 @@
 const Wallet = (() => {
+ const t=typeof module==='undefined'?I18n.t:require('./i18n.js').t
  const design=typeof module==='undefined'?Design:require('./design.js')
  // Leave room for identifiers on a full 512 KB legacy wallet.
  const version=2,limit=640*1024,linkLimit=512*1024,encoder=new TextEncoder()
  const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i
- const invalid=()=>{throw Error('Tasca non riesce a leggere queste carte. Controlla che il link sia completo o scegli un backup creato con Tasca.')}
+ const invalid=()=>{throw Error(t('Tasca can’t read these cards. Check that the link is complete or choose a backup created with Tasca.'))}
  function normalize(c) {
   if(!c||typeof c.name!=='string'||!c.name.trim()||c.name.length>36||typeof c.format!=='string'||typeof c.code!=='string')invalid()
   const theme=c.theme??3
@@ -66,9 +67,9 @@ const Wallet = (() => {
   return rows.map(clean)
  }
  function serialize(cards){
-  if(cards.length>1000)throw Error('Limite di 1000 carte superato.')
+  if(cards.length>1000)throw Error(t('The limit of 1000 cards was exceeded.'))
   const json=JSON.stringify({version,cards})
-  if(encoder.encode(json).length>limit)throw Error('Il backup supererebbe '+limit/1024+' KB. Scarica una copia delle carte prima di liberare spazio.')
+  if(encoder.encode(json).length>limit)throw Error(t('The backup would exceed {limit} KB. Download a copy of your cards before freeing up space.',{limit:limit/1024}))
   return json
  }
  function backup(cards){return serialize(cards.map(clean))}
@@ -90,12 +91,12 @@ const Wallet = (() => {
   if(!cards.length||cards.length>1000||bytes.length>linkLimit)invalid()
   const compressed=typeof CompressionStream!=='undefined'
   const out=compressed?await transform(bytes,new CompressionStream('deflate')):bytes
-  if(out.length>24000)throw Error('Le carte sono troppe per un solo link. Scegli Scarica backup.')
+  if(out.length>24000)throw Error(t('Too many cards for one link. Choose Download backup.'))
   return (compressed?'z.':'j.')+btoa(String.fromCharCode(...out)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
  }
  async function decode(s){
   if(s.length>32002||!(/^[zj]\.[\w-]+$/).test(s))invalid()
-  if(s[0]==='z'&&typeof DecompressionStream==='undefined')throw Error('Per aprire questo link, aggiorna il browser. In alternativa, apri un backup JSON.')
+  if(s[0]==='z'&&typeof DecompressionStream==='undefined')throw Error(t('Update your browser to open this link or open a JSON backup.'))
   try{
    let bytes=Uint8Array.from(atob(s.slice(2).replaceAll('-','+').replaceAll('_','/')),x=>x.charCodeAt(0))
    if(s[0]==='z')bytes=await transform(bytes,new DecompressionStream('deflate'))

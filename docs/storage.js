@@ -1,8 +1,9 @@
 // The old app only writes tasca.v1. Keep the new collection isolated from stale tabs.
 const CardStore=(()=>{
+ const t=typeof module==='undefined'?I18n.t:require('./i18n.js').t
  const key='tasca.v2',legacyKey='tasca.v1'
- const changed='Le carte sono cambiate in un’altra scheda. Ricarica la pagina e riprova.'
- const failed='Salvataggio non riuscito. Controlla lo spazio disponibile e i permessi del browser.'
+ const changed=()=>t('Cards changed in another tab. Reload the page and try again.')
+ const failed=()=>t('Save failed. Check available space and browser permissions.')
  let snapshot,legacy
  function newId(){
   if(crypto.randomUUID)return crypto.randomUUID()
@@ -17,11 +18,11 @@ const CardStore=(()=>{
   const raw=localStorage.getItem(key)
   legacy=raw===null?localStorage.getItem(legacyKey):null
   const data=raw===null?{version:Wallet.version,cards:JSON.parse(legacy??'[]')}:JSON.parse(raw)
-  if(data?.version!==Wallet.version||!Array.isArray(data.cards)||data.cards.length>1000)throw Error('Portafoglio non valido.')
+  if(data?.version!==Wallet.version||!Array.isArray(data.cards)||data.cards.length>1000)throw Error(t('Invalid wallet.'))
   const cards=data.cards.map(Wallet.clean)
   if(raw!==null){
    const ids=new Set(cards.map(c=>c.id))
-   if(ids.has(undefined)||ids.size!==cards.length)throw Error('Identificatori delle carte non validi.')
+   if(ids.has(undefined)||ids.size!==cards.length)throw Error(t('Invalid card IDs.'))
   }
   snapshot=raw
   if(legacy!==null){
@@ -33,7 +34,7 @@ const CardStore=(()=>{
   return cards
  }
  function save(cards,migrating=false){
-  if(snapshot===undefined)throw Error(failed)
+  if(snapshot===undefined)throw Error(failed())
   const ids=new Set()
   // Codes were verified on entry or import. Normalize metadata here without
   // redrawing every barcode each time the user opens a card at checkout.
@@ -46,10 +47,10 @@ const CardStore=(()=>{
   })
   const json=Wallet.serialize(rows)
   if(localStorage.getItem(key)!==snapshot||
-     (snapshot===null&&localStorage.getItem(legacyKey)!==legacy))throw Error(changed)
+     (snapshot===null&&localStorage.getItem(legacyKey)!==legacy))throw Error(changed())
   try{localStorage.setItem(key,json)}catch{
    if(migrating)return
-   throw Error(failed)
+   throw Error(failed())
   }
   snapshot=json
   rows.forEach((row,i)=>{if(cards[i].id!==row.id)cards[i].id=row.id})

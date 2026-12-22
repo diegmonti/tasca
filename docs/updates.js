@@ -11,12 +11,22 @@
  let controller=workers?.controller,changed=false
  let activationTimer,observedWorker,offlineRequest=0
 
+ let offlineMessage='Preparing for offline use…',lastMessage='',checkedAt
+ function showDate(){
+  if(checkedAt)lastChecked.textContent=t('Last checked · ')+checkedAt.toLocaleString(I18n.locale,{dateStyle:'short',timeStyle:'short'})
+ }
+ document.addEventListener('tascalanguagechange',()=>{
+  offline(offlineMessage)
+  if(workers&&!check.hidden)render(lastMessage)
+  showDate()
+ })
  function offline(text){
-  document.querySelector('#offline').textContent=text
-  document.querySelector('#offlineInfo').textContent=text
+  offlineMessage=text
+  document.querySelector('#offline').textContent=t(text)
+  document.querySelector('#offlineInfo').textContent=t(text)
  }
  if(!workers||!('caches' in window)){
-  offline('Modalità offline e aggiornamenti automatici non disponibili in questo browser.')
+  offline('Offline use and automatic updates are unavailable in this browser.')
   check.hidden=true
   return
  }
@@ -29,8 +39,8 @@
   function finish(ok){
    clearTimeout(timer)
    channel.port1.close()
-   if(request===offlineRequest)offline(ok?'Puoi usare Tasca senza connessione in questo browser.':
-    'Disponibilità offline non confermata. Riapri Tasca con una connessione.')
+   if(request===offlineRequest)offline(ok?'You can use Tasca offline in this browser.':
+    'Offline availability unconfirmed. Reopen Tasca while online.')
   }
   channel.port1.onmessage=event=>finish(event.data===true)
   workers.ready.then(reg=>{
@@ -46,22 +56,23 @@
   banner.hidden=!ready||deferred
   apply.disabled=later.disabled=applying
   check.disabled=applying||(!ready&&(checking||!!registration?.installing))
-  check.textContent=ready?'Aggiorna ora':'Verifica aggiornamenti'
-  status.textContent=applying?'Aggiornamento in corso…':ready?'Una nuova versione è pronta.':message
+  lastMessage=message
+  check.textContent=t(ready?'Update now':'Check for updates')
+  status.textContent=t(applying?'Updating…':ready?'A new version is ready.':message)
  }
  function observeInstallation(){
   const worker=registration.installing
   if(!worker||worker===observedWorker)return
   observedWorker=worker
-  render('Download in corso…')
+  render('Downloading…')
   worker.addEventListener('statechange',()=>{
    if(worker!==observedWorker)return
    if(worker.state==='installed'&&registration.active){
     deferred=false
-    render('Installazione in corso…')
+    render('Installing…')
    }
-   if(worker.state==='activated')render('Tasca è aggiornata.')
-   if(worker.state==='redundant')render('Download non riuscito. Riprova più tardi.')
+   if(worker.state==='activated')render('Tasca is up to date.')
+   if(worker.state==='redundant')render('Download failed. Try again later.')
   })
  }
 
@@ -69,7 +80,7 @@
   if(checking||applying)return
   checking=true
   lastAttempt=Date.now()
-  render('Verifica in corso…')
+  render('Checking…')
   try{
    if(!registration){
     registration=await workers.register('./sw.js',{updateViaCache:'none'})
@@ -78,12 +89,13 @@
    }
    if(!navigator.onLine)throw Error()
    if(registration.active&&!registration.installing&&!registration.waiting)await registration.update()
-   lastChecked.textContent='Ultimo controllo · '+new Date().toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'})
+   checkedAt=new Date()
+   showDate()
    checking=false
-   render(registration.installing?'Download in corso…':'Tasca è aggiornata.')
+   render(registration.installing?'Downloading…':'Tasca is up to date.')
   }catch{
    checking=false
-   render('Verifica non riuscita. Riprova quando sei online.')
+   render('Check failed. Try again when online.')
   }
   checkCache()
  }
@@ -115,7 +127,7 @@
   render('')
   activationTimer=setTimeout(()=>{
    applying=false
-   render('Aggiornamento non completato. Riprova.')
+   render('Update incomplete. Try again.')
   },15000)
   registration.waiting.postMessage('activate-update')
  }

@@ -1,6 +1,6 @@
 const {test,expect}=require('@playwright/test')
 
-test('anteprima a 320 px, stile libero, categoria indipendente e ripristino',async({page})=>{
+test('Preview at 320 px, customize styles independently of category and reset',async({page})=>{
  await page.setViewportSize({width:320,height:568})
  await page.goto('/')
  await page.click('#add')
@@ -42,7 +42,7 @@ test('anteprima a 320 px, stile libero, categoria indipendente e ripristino',asy
  await expect(page.locator('#banner')).toHaveCSS('background-color','rgb(23, 109, 97)')
 })
 
-test('annullare lo stile non modifica la carta né il modulo successivo',async({page})=>{
+test('Canceling leaves the card and the next form unchanged',async({page})=>{
  await page.goto('/')
  await page.click('#add')
  await page.click('#customize summary')
@@ -60,7 +60,7 @@ test('annullare lo stile non modifica la carta né il modulo successivo',async({
  await expect(page.locator('#customColor')).toHaveValue('#6540dc')
 })
 
-test('categorie coerenti tra link, modifica, anteprima e filtro',async({page})=>{
+test('Keep categories consistent across links, edits, previews and filters',async({page})=>{
  await page.goto('/#code=00042&name=Prova&theme=10')
  await page.click('#saveTemp')
  await expect(page.locator('#theme option')).toHaveCount(16)

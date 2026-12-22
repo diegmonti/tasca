@@ -2,7 +2,7 @@ const {test,expect}=require('@playwright/test')
 
 test.use({hasTouch:true,viewport:{width:360,height:640}})
 
-test('lo scorrimento touch resta nella finestra anche a fine corsa',async({page,context})=>{
+test('Keep touch scrolling inside the dialog even at its limits',async({page,context})=>{
  const session=await context.newCDPSession(page)
  const swipe=async(x,y,dy)=>{
   const touch=(type,y)=>session.send('Input.dispatchTouchEvent',{

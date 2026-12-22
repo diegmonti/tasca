@@ -1,35 +1,35 @@
-# Tasca — preparare una nuova versione
+# Preparing a Tasca release
 
-Queste istruzioni valgono per tutto il repository. Esegui i comandi dalla radice con Node.js 22 o successivo. GitHub Pages pubblica direttamente `docs/` dal ramo `main`.
+These instructions apply throughout the repository. Run commands from the root with Node.js 22 or later. GitHub Pages publishes `docs/` directly from `main`.
 
-## Scegliere la versione
+## Choose a version
 
-Leggi la versione corrente con `npm pkg get version`. Usa il versionamento semantico `MAJOR.MINOR.PATCH`. Gli esempi partono da 1.3.0.
+Check the current version with `npm pkg get version`. Follow semantic versioning (`MAJOR.MINOR.PATCH`). The examples start at 1.3.0.
 
-| Incremento | Quando usarlo | Esempio |
+| Increment | When to use it | Example |
 | --- | --- | --- |
-| `patch` | Correzioni compatibili | 1.3.1 |
-| `minor` | Nuove funzionalità compatibili | 1.4.0 |
-| `major` | Cambiamenti incompatibili per gli utenti o le integrazioni | 2.0.0 |
+| `patch` | Backward-compatible fixes | 1.3.1 |
+| `minor` | Backward-compatible features | 1.4.0 |
+| `major` | Breaking changes for users or integrations | 2.0.0 |
 
-Scegli un solo incremento per rilascio, quello più significativo fra le modifiche incluse. Per modifiche limitate a documentazione, test o CI lascia invariata la versione dell’app.
+Use the highest applicable increment once per release. Leave the app version unchanged for work limited to documentation, tests or CI.
 
-## Preparare il rilascio
+## Prepare the release
 
-1. Controlla `git status --short` e verifica se il numero del rilascio è già stato aggiornato. Se serve un incremento, esegui ad esempio `npm version patch --no-git-tag-version`, sostituendo `patch` con `minor` o `major` secondo il caso. Il comando aggiorna `package.json` e `package-lock.json` senza creare commit o tag. Controlla nel lockfile sia `version` alla radice sia `packages[""].version`.
-2. In `docs/index.html` copia il numero esatto, senza prefisso `v`, nello span `#appVersion`. In **Novità di Tasca** aggiungi in cima una voce con lo stesso numero e una breve descrizione in italiano delle modifiche visibili. Conserva le voci precedenti.
-3. Aggiorna le istruzioni interessate in `README.md`, inclusa l’eventuale versione da verificare dopo l’aggiornamento. Mantieni i riferimenti storici alle versioni precedenti.
-4. Dopo l’ultima modifica alle risorse pubblicate, esegui `node scripts/offline.cjs`. Includi `docs/sw.js` nello stesso commit delle risorse. Se tocchi ancora HTML, stili, script o altri file della cache, ripeti il comando prima dei test.
+1. Check `git status --short` and whether the release number has already changed. If needed, run `npm version patch --no-git-tag-version`, substituting `minor` or `major` as appropriate. This updates `package.json` and `package-lock.json` without creating a commit or tag. Check both the root `version` and `packages[""].version` in the lockfile.
+2. Copy the exact version without a leading `v` into `#appVersion` in `docs/index.html`. At the top of **What’s new in Tasca**, add the same version and a short description of visible changes in English. Include the Italian translation in `docs/i18n.js`. Keep earlier entries.
+3. Update affected instructions in `README.md`, including the version to check after updating. Preserve historical version references.
+4. After the last change to published assets, run `node scripts/offline.cjs`. Include `docs/sw.js` in the same commit as the resources. Repeat the command before testing if you edit HTML, styles, scripts or other cached files again.
 
-## Cache e dati delle carte
+## Cache and card data
 
-- La revisione della cache dipende dal contenuto dei file. Lascia al generatore la sezione di `docs/sw.js` fino a `// End of generated manifest`. Il codice successivo contiene la logica del service worker.
-- Il generatore considera solo i file direttamente in `docs/` con le estensioni previste in `scripts/offline.cjs`. Se aggiungi sottocartelle o nuovi tipi di risorse necessari offline, estendi il generatore e i test. Conserva `docs/.nojekyll` e `docs/CNAME`.
-- La versione dell’app è indipendente dallo schema dei dati. Modifica le chiavi in `docs/storage.js` e i formati di backup e link in `docs/wallet.js` solo se cambia il rispettivo formato. In quel caso prevedi migrazione, lettura dei dati precedenti e test di ripristino. Conserva i dati originali fino alla riuscita del salvataggio. Usa solo carte di prova nei test.
+- File contents determine the cache revision. The generator owns the section of `docs/sw.js` through `// End of generated manifest`. Service worker logic follows that marker.
+- The generator only handles files directly under `docs/` with extensions listed in `scripts/offline.cjs`. Extend the generator and tests when adding subfolders or new resource types needed offline. Keep `docs/.nojekyll` and `docs/CNAME`.
+- The app version is independent of the data schema. Change storage keys in `docs/storage.js` and backup or link formats in `docs/wallet.js` only when the corresponding format changes. Provide migration, backward compatibility and restore tests. Keep original data until the new copy is saved successfully. Use only test cards in tests.
 
-## Verificare e pubblicare
+## Verify and publish
 
-In un ambiente nuovo esegui `npm ci` e `npx playwright install --with-deps chromium`. Per usare un browser già installato o verificare Firefox e WebKit consulta `tests/README.md`.
+In a fresh environment run `npm ci` and `npx playwright install --with-deps chromium`. See [tests/README.md](tests/README.md) to use an existing browser or test Firefox and WebKit.
 
 ```sh
 npm test
@@ -38,6 +38,6 @@ git diff --check
 git status --short
 ```
 
-`tests/offline.cjs` controlla la corrispondenza tra versione npm e interfaccia e rileva un manifest obsoleto. `tests/browser/updates.spec.cjs` verifica il passaggio fra due versioni, il rinvio e la conservazione di una modifica aperta in un’altra scheda.
+`tests/offline.cjs` checks the npm version against the interface and detects a stale manifest. `tests/browser/updates.spec.cjs` checks upgrades between two releases, deferral and preservation of an open edit in another tab.
 
-Riunisci nel commit di rilascio codice, metadati, cronologia, service worker e test pertinenti. Pubblica su `main` quando richiesto. Dopo il push verifica GitHub Actions e il deployment di Pages. Su [Tasca](https://tasca.frugo.org/) apri le informazioni, scegli **Verifica aggiornamenti**, applica la nuova versione e controlla numero, carte salvate e riapertura offline. Per i client precedenti all’introduzione dell’avviso può servire chiudere tutte le finestre di Tasca dopo il download e riaprire l’app.
+Include code, metadata, release notes, service worker and relevant tests in the release commit. Publish to `main` when requested. After pushing, verify GitHub Actions and the Pages deployment. On [Tasca](https://tasca.frugo.org/), open Help and settings, choose **Check for updates**, apply the release and verify the version, saved cards and offline reopening. Clients predating update notifications may need to close all Tasca windows after downloading and reopen the app.

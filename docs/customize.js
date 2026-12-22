@@ -9,13 +9,15 @@ const Customize=(()=>{
   radio.type='radio'
   radio.name=key
   radio.value=value
-  radio.setAttribute('aria-label',title)
-  label.title=title
+  I18n.bind(title,text=>{
+   radio.setAttribute('aria-label',text)
+   label.title=text
+  })
   const mark=document.createElement('span')
   mark.setAttribute('aria-hidden','true')
   if(!value){
    label.className='style-default'
-   mark.textContent='Dalla categoria'
+   I18n.bind('Use category',text=>{mark.textContent=text})
   }else if(key==='color'){
    mark.style.backgroundColor=value
    mark.style.color=Design.ink(value)
@@ -31,19 +33,21 @@ const Customize=(()=>{
 
  function initialize(){
   const swatches=get('swatches')
-  choice(swatches,'color','','Colore della categoria')
+  choice(swatches,'color','','Category color')
   for(const entry of Design.palette)choice(swatches,'color',entry.color,entry.name)
   const icons=get('iconOptions')
-  choice(icons,'icon','','Icona della categoria')
+  choice(icons,'icon','','Category icon')
   const groups=new Map()
   for(const entry of Design.icons){
    if(!groups.has(entry.group)){
     const heading=document.createElement('strong')
-    heading.textContent=entry.group
     const grid=document.createElement('div')
     grid.className='style-grid'
     grid.setAttribute('role','group')
-    grid.setAttribute('aria-label',entry.group)
+    I18n.bind(entry.group,text=>{
+     heading.textContent=text
+     grid.setAttribute('aria-label',text)
+    })
     groups.set(entry.group,grid)
     icons.append(heading,grid)
    }
@@ -81,7 +85,7 @@ const Customize=(()=>{
 
  function refresh(){
   if(!initialized)return
-  const card={name:get('label').value.trim()||'Nome della carta',theme:Number(get('theme').value),format:get('format').value}
+  const card={name:get('label').value.trim()||t('Card name'),theme:Number(get('theme').value),format:get('format').value}
   apply(card)
   paintBanner(get('stylePreview'),card)
   get('customColor').value=Design.color(card)

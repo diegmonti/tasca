@@ -1,6 +1,6 @@
 const {test,expect}=require('@playwright/test')
 
-test('ricerca, preferite e ordine persistente con dati precedenti',async({page})=>{
+test('Search, favorites and persistent sorting with legacy data',async({page})=>{
  await page.setViewportSize({width:320,height:680})
  await page.goto('/')
  await page.evaluate(()=>{
@@ -35,7 +35,7 @@ test('ricerca, preferite e ordine persistente con dati precedenti',async({page})
  await expect(list.first()).toContainText('Zeta')
 })
 
-test('schermo acceso solo con il codice ingrandito',async({page})=>{
+test('Keep the screen awake only while a code is enlarged',async({page})=>{
  await page.addInitScript(()=>{
   window.lockCount=0
   Object.defineProperty(navigator,'wakeLock',{value:{request:async()=>{

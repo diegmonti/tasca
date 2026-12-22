@@ -11,7 +11,7 @@ test.beforeEach(async({page})=>{
  await expect(page.locator('.tile')).toHaveCount(3)
 })
 
-test('filtra insieme per categoria e nome, salva e cancella le note',async({page})=>{
+test('Combine category and name filters and save and delete notes',async({page})=>{
  const tiles=page.locator('.tile')
  await page.selectOption('#category',{label:'Spesa'})
  await expect(tiles).toHaveCount(1)
@@ -36,7 +36,7 @@ test('filtra insieme per categoria e nome, salva e cancella le note',async({page
  await expect(page.locator('#cardNotes')).toBeHidden()
 })
 
-test('conta solo le aperture a schermo intero e conserva l’utilizzo dopo una modifica',async({page})=>{
+test('Count only full-screen views and keep usage after edits',async({page})=>{
  const first=page.locator('.tile').first()
  const enlarge=async button=>{
   await page.click(button)

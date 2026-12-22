@@ -1,7 +1,7 @@
 const {test,expect}=require('@playwright/test')
 const oldCard={name:'Spesa',code:'000412',format:'CODE128',theme:0,favorite:true}
 
-test('la migrazione conserva le carte, i link escludono note e statistiche',async({page})=>{
+test('Migration preserves cards and links omit notes and usage',async({page})=>{
  await page.goto('/')
  await page.evaluate(card=>localStorage.setItem('tasca.v1',JSON.stringify([card])),oldCard)
  await page.reload()
@@ -33,7 +33,7 @@ test('la migrazione conserva le carte, i link escludono note e statistiche',asyn
  }
 })
 
-test('ripristina un backup v1 e protegge le modifiche in altre schede',async({page,context})=>{
+test('Restore a v1 backup and protect edits in other tabs',async({page,context})=>{
  await page.goto('/')
  await page.click('#portfolio')
  await page.setInputFiles('#file',{name:'v1.json',mimeType:'application/json',
