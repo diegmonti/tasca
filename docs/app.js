@@ -48,6 +48,11 @@ async function display(c,selector){
   const blob=await Symbols.generate(c)
   if(host.ticket!==ticket)return
   const img=new Image()
+  if(c.format==='QR')img.onload=()=>{
+   const modules=img.naturalWidth/Symbols.imageScale
+   img.style.setProperty('--qr-step',modules/window.devicePixelRatio+'px')
+   img.classList.add('qr')
+  }
   img.className='symbol';img.alt=c.format;img.src=URL.createObjectURL(blob)
   digits.before(img);digits.textContent=caption(c)
  }catch(e){if(host.ticket===ticket)digits.textContent=t('Code unavailable. ')+e.message}

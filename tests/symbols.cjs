@@ -32,7 +32,27 @@ const samples={
  UPC:'036000291452',CODE128:'0012345678',CODE39:'AB-00123',ITF:'001234567890'
 }
 const matrixSamples=[{code:'00FF0180417B',encoding:'hex'},{code:'Caffè 001234 🚲'},{code:'00123456'}]
+async function checkQRCompatibility(){
+ // Byte equality alone misses ECI 899, which some readers reject outright.
+ for(const code of ['00123456',' Tessera 00123 ','https://example.org/c?id=00123','Caffè','会員 🚲']){
+  const c={format:'QR',code}
+  const [r]=await Symbols.read(await Symbols.generate(c))
+  assert.equal(r.contentType,'Text',code)
+  assert.equal(r.hasECI,/[^\x00-\x7f]/.test(code),code)
+  assert.equal(r.text,code)
+  assert.deepEqual(r.bytes,Symbols.bytes(c))
+ }
+ // Scanned cards can store arbitrary bytes, including text, in hex.
+ for(const code of ['303031323334','00FF0180417B','434146460D0A']){
+  const c={format:'QR',encoding:'hex',code}
+  const [r]=await Symbols.read(await Symbols.generate(c))
+  assert.equal(r.hasECI,false,code)
+  assert.equal(Symbols.hex(r.bytes),code)
+ }
+ console.log('QR scanner compatibility OK')
+}
 async function run(){
+ await checkQRCompatibility()
  const cards=[]
  const formats=['QR','DATAMATRIX','PDF417','AZTEC',...Object.keys(samples)]
  assert.deepEqual(new Set(formats),new Set(Object.keys(Symbols.formats)))

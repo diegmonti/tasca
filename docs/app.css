@@ -92,8 +92,15 @@ header{gap:4px}
 #camera{width:100%;max-height:52dvh;display:block;background:#191628;border-radius:16px;object-fit:contain}
 #scanner button:not([data-icon]){width:100%;margin-top:10px;background:#eee9ff;color:#502ac2;overflow-wrap:anywhere}
 #scanstatus{font-size:15px;line-height:1.45}
-.symbol{display:block;max-width:100%;margin:auto;image-rendering:pixelated;width:100%;object-fit:contain;max-height:50dvh}
-#big .symbol{max-height:60dvh}
+.symbol{display:block;max-width:100%;margin:auto;image-rendering:pixelated;width:100%;object-fit:contain;--symbol-height:50dvh;max-height:var(--symbol-height)}
+/* Fit whole device pixels per QR module without shrinking dense codes by more than 10%. */
+@supports (width:round(down,100%,1px)){
+ .symbol.qr{
+  --side:min(100%,var(--symbol-height));
+  width:max(calc(var(--side) * .9),round(down,var(--side),var(--qr-step)))
+ }
+}
+#big .symbol{--symbol-height:60dvh}
 #big .digits{max-height:10dvh;overflow:auto}
 #big h2{max-height:12dvh;overflow:auto}
 #big button{flex-shrink:0}
@@ -101,7 +108,7 @@ header{gap:4px}
 #encoding{margin-bottom:10px}
 #source{overflow-wrap:anywhere}
 @media(orientation:landscape) and (max-height:500px){#big h2,#big .digits{display:none}
-#big .symbol{max-height:75dvh}
+#big .symbol{--symbol-height:75dvh}
 #big button{margin:4px auto}}
 #info,#tools,#importer,#scanner{max-height:92dvh;overflow:auto;overflow-wrap:anywhere}
 #info h3{font-size:16px;margin:18px 0 4px}

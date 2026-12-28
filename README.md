@@ -14,7 +14,9 @@ Under **Appearance**, follow the system theme or choose light or dark. Switch be
 
 The information button shows the version, release notes and offline status. Tasca checks for updates on launch, when the connection returns and when the app returns to the foreground after at least 30 minutes since the last check. You can also choose **Check for updates**. When a release is ready, choose **Update** or **Later**. Other tabs keep edits in progress.
 
-If upgrading from a version without update notifications, open Tasca online, wait for the download, close all Tasca tabs and windows, then reopen the app. Check that the version reads 1.5.0.
+If upgrading from a version without update notifications, open Tasca online, wait for the download, close all Tasca tabs and windows, then reopen the app. Check that the version reads 1.5.1.
+
+Version 1.5.1 fixes a QR encoding issue that caused some scanners to reject even numeric codes. Reopen a saved card to display the updated QR code. If you use a screenshot, take a new one after updating.
 
 ## Customizing cards
 

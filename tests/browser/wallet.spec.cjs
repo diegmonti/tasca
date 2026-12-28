@@ -96,6 +96,25 @@ test('Reopen offline and regenerate a QR code with WebAssembly', async ({page, c
   await expect(offline.locator('#show .digits')).toHaveText('Tessera 00123')
 })
 
+test('Keep QR modules aligned to pixels when enlarging and rotating a card', async ({page}) => {
+  await page.setViewportSize({width: 360, height: 740})
+  await page.goto('/#code=%2000test%20%20&format=QR&name=Prova')
+  async function checkGrid(selector) {
+    const img = page.locator(selector + ' img')
+    await img.evaluate(el => el.decode())
+    // This version 1 QR has 21 modules plus four white modules on each side.
+    await expect.poll(async () => {
+      const {width, height} = await img.boundingBox()
+      return width >= 200 && width === height && width % 29 === 0
+    }).toBe(true)
+  }
+  await checkGrid('#show')
+  await page.click('#show')
+  await checkGrid('#big')
+  await page.setViewportSize({width: 812, height: 375})
+  await checkGrid('#big')
+})
+
 test('Read a QR code from a photo when camera access is denied', async ({page}) => {
   await page.addInitScript(() => {
     navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('', 'NotAllowedError') }

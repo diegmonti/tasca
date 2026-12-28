@@ -4,6 +4,7 @@ const Symbols=(()=>{
  const matrix=f=>['QR','DATAMATRIX','PDF417','AZTEC'].includes(f)
  const modern=f=>matrix(f)||['CODE93','CODABAR'].includes(f)
  const limits={QR:2953,DATAMATRIX:1555,PDF417:1108,AZTEC:1914}
+ const imageScale=4
  const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('').toUpperCase()
  const bytes=c=>{
   if(typeof c.code!=='string'||!c.code.length)throw Error(t('Enter the code content.'))
@@ -39,7 +40,12 @@ const Symbols=(()=>{
  const read=(input,extra={})=>ZXingWASM.readBarcodes(input,{...opts,...extra})
  async function generate(c){
   validate(c)
-  const r=await ZXingWASM.writeBarcode(matrix(c.format)?bytes(c):c.code,{format:formats[c.format],scale:4,withQuietZones:true})
+  const input=matrix(c.format)?bytes(c):c.code
+  const writer={format:formats[c.format],scale:imageScale,withQuietZones:true}
+  // ZXing marks byte input with binary ECI 899 by default. Some QR readers
+  // reject it even for digits. Keep raw bytes and signal UTF-8 only for non-ASCII text.
+  if(c.format==='QR')writer.options=!c.encoding&&input.some(b=>b>127)?'eci=26':'eci=0'
+  const r=await ZXingWASM.writeBarcode(input,writer)
   if(r.error||!r.image)throw Error(t('Couldn’t generate the code. Check the format and length.'))
   return r.image
  }
@@ -47,6 +53,6 @@ const Symbols=(()=>{
   const results=await read(image||await generate(c),{formats:[formats[c.format]]})
   if(!results.some(r=>r.isValid&&r.format===formats[c.format]&&hex(resultBytes(r))===hex(bytes(c))))throw Error(t('Tasca couldn’t reproduce the code accurately. Check the format or try a photo.'))
  }
- return {formats,matrix,modern,hex,bytes,validate,fromResult,generate,read,verify}
+ return {formats,matrix,modern,hex,bytes,validate,fromResult,generate,read,verify,imageScale}
 })()
 if(typeof module!=='undefined')module.exports=Symbols

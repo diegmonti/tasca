@@ -67,6 +67,7 @@ const I18n=(()=>{
   "Tasca · Version": "Tasca · Versione",
   "Check for updates": "Verifica aggiornamenti",
   "What’s new in Tasca": "Novità di Tasca",
+  "· More scanners can now read your QR codes. You can keep using your saved cards.": "· Ora più lettori riconoscono i codici QR di Tasca. Puoi continuare a usare le carte già salvate.",
   "· Choose from 16 categories. Groceries now uses a basket icon. We fixed the spacing below Category and scrolling in dialogs on touchscreens.": "· Ora puoi scegliere tra 16 categorie. Spesa usa l’icona del cestino. Abbiamo corretto lo spazio sotto Categoria e lo scorrimento delle finestre su schermi touch.",
   "· Customize colors, icons and backgrounds with a live preview. In Appearance, choose a theme and switch between list, grid and compact views.": "· Personalizza colori, icone e sfondi con l’anteprima dal vivo. In Aspetto puoi scegliere il tema e visualizzare le carte in elenco, in griglia o in modalità compatta.",
   "· Check for updates, manage backups and find cards with filters, notes and new sorting options.": "· Ora puoi verificare gli aggiornamenti, gestire i backup e trovare le carte con filtri, note e nuovi ordinamenti.",
